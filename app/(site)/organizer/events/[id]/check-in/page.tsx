@@ -1,30 +1,47 @@
-import CheckInScreen from "@/components/organizer/CheckInScreen";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { notFound, redirect } from "next/navigation";
+import { getCurrentOrganizer } from "@/lib/events/organizer-data";
+import { formatDateLabel, isLive } from "@/lib/events/organizer-view";
+import { getCheckInCounts, getOwnedEvent } from "@/lib/checkin/check-in";
+import CheckInClient from "./CheckInClient";
 
-// DEMO DATA. Sprint 7 replaces `result` with real scans and passes the camera as `scanner`.
-export default function CheckInPage() {
+// US-701 to 706: door check-in for an event you own. Other organizers get a 404,
+// and the server actions refuse them too (403).
+async function CheckIn({ params }: { params: Promise<{ id: string }> }) {
+  const me = await getCurrentOrganizer();
+  if (!me) redirect("/");
+
+  const { id } = await params;
+  // Render per request: the counts and the LIVE badge change all the time
+  await connection();
+  const event = await getOwnedEvent(id, me.id);
+  if (!event) notFound();
+
+  const { sold, checkedIn } = await getCheckInCounts(event.id);
+  const now = new Date();
+
   return (
-    <CheckInScreen
+    <CheckInClient
       event={{
-        id: "demo",
-        title: "After Hours",
-        dateLabel: "Oct 23, 2026",
-        locationLabel: "The Glasshouse",
-        imageUrl: null,
-        status: "PUBLISHED",
-        isLive: true,
+        id: event.id,
+        title: event.title,
+        dateLabel: formatDateLabel(event.startsAt),
+        locationLabel: event.venue,
+        imageUrl: event.imageUrl,
+        status: event.status,
+        isLive: isLive(event, now),
       }}
-      sold={248}
-      checkedIn={187}
-      result={{
-        kind: "success",
-        name: "Maya Chen",
-        tierName: "General admission",
-        quantity: 1,
-        ticketCode: "EA-10482",
-        timeLabel: "7:42 PM",
-        badgeUnlocked: "Night owl",
-      }}
-      backHref="/organizer/events/demo"
+      sold={sold}
+      checkedIn={checkedIn}
     />
+  );
+}
+
+export default function CheckInPage({ params }: PageProps<"/organizer/events/[id]/check-in">) {
+  return (
+    <Suspense fallback={<p className="px-4 py-12 text-center text-sm text-[#79747F]">Loading check-in…</p>}>
+      <CheckIn params={params} />
+    </Suspense>
   );
 }
