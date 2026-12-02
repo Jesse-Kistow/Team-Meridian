@@ -9,7 +9,8 @@ export type TicketStateInput = {
 };
 
 export function ticketState(t: TicketStateInput, now: Date): TicketQr["state"] {
-  if (t.status === "CANCELLED" || t.orderStatus === "REFUNDED" || t.eventStatus === "CANCELLED") return "CANCELLED";
+  // The door only admits tickets on PAID orders, so anything else can't show a QR
+  if (t.status === "CANCELLED" || t.orderStatus !== "PAID" || t.eventStatus === "CANCELLED") return "CANCELLED";
   if (t.status === "USED") return "USED";
   if (t.eventEndsAt <= now) return "ENDED";
   return "VALID";

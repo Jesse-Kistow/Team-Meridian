@@ -16,6 +16,7 @@ describe("ticketState", () => {
   it("is CANCELLED for cancelled tickets, refunded orders or cancelled events", () => {
     expect(ticketState({ ...base, status: "CANCELLED" }, now)).toBe("CANCELLED");
     expect(ticketState({ ...base, orderStatus: "REFUNDED" }, now)).toBe("CANCELLED");
+    expect(ticketState({ ...base, orderStatus: "PENDING" }, now)).toBe("CANCELLED");
     expect(ticketState({ ...base, eventStatus: "CANCELLED", status: "USED" }, now)).toBe("CANCELLED");
   });
   it("hides the QR for anything but VALID", () => {
