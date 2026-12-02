@@ -24,6 +24,8 @@ type Props = {
   previewHref?: string;
   /** Shown above the title, e.g. the organization name. */
   eyebrow?: string;
+  /** Page heading. "Edit event" on the edit page. */
+  heading?: string;
 };
 
 let tierCounter = 0;
@@ -92,7 +94,7 @@ export function buildPayload(v: EventFormValues): { payload?: EventPayload; erro
     if (!t.name.trim()) errors.push(`Tier ${i + 1}: name is required.`);
     else if (!Number.isFinite(price) || price < 0 || t.price === "") errors.push(`${t.name}: price must be 0 or more.`);
     else if (!Number.isInteger(qty) || qty < 1) errors.push(`${t.name}: quantity must be at least 1.`);
-    else tiers.push({ name: t.name.trim(), priceCents: Math.round(price * 100), quantity: qty });
+    else tiers.push({ ...(t.id ? { id: t.id } : {}), name: t.name.trim(), priceCents: Math.round(price * 100), quantity: qty });
   });
 
   if (errors.length || !startsAt || !endsAt) return { errors };
@@ -123,6 +125,7 @@ export default function CreateEventForm({
   backHref = "/organizer/events",
   previewHref,
   eyebrow = "NEW EVENT",
+  heading = "Create an event",
 }: Props) {
   const [values, setValues] = useState<EventFormValues>(() => ({
     ...blank,
@@ -162,13 +165,13 @@ export default function CreateEventForm({
       noValidate
     >
       <Link href={backHref} className="text-[13px] text-[#79747F] hover:text-[#211E29]">
-        ← Ticket &amp; event management / Create an event
+        ← Ticket &amp; event management / {heading}
       </Link>
 
       <div className="flex flex-wrap items-center justify-between gap-6">
         <div className="flex flex-col gap-2.5">
           <p className="text-[11px] font-extrabold tracking-wide text-[#713EFF]">{eyebrow}</p>
-          <h1 className="text-3xl font-extrabold text-[#211E29] sm:text-4xl">Create an event</h1>
+          <h1 className="text-3xl font-extrabold text-[#211E29] sm:text-4xl">{heading}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <span className="rounded-full bg-[#EEE7FF] px-3 py-[7px] text-[11px] font-bold text-[#713EFF]">{statusLabel}</span>

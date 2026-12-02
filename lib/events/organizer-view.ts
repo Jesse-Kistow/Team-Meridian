@@ -40,6 +40,8 @@ export type EventListRecord = {
   city: string;
   startsAt: Date;
   status: EventStatus;
+  pinnedAt?: Date | null;
+  mutedAt?: Date | null;
   tiers: TierCounts[];
 };
 
@@ -54,6 +56,8 @@ export function toOrganizerEventRow(e: EventListRecord, timeZone = DISPLAY_TIME_
     status: e.status,
     sold,
     capacity,
+    pinned: Boolean(e.pinnedAt),
+    muted: Boolean(e.mutedAt),
   };
 }
 

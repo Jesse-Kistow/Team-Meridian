@@ -15,8 +15,9 @@ export async function getCurrentOrganizer() {
 
 export async function getOrganizerEventRows(organizerId: string) {
   const events = await prisma.event.findMany({
-    where: { organizerId },
-    orderBy: { startsAt: "desc" },
+    where: { organizerId, deletedAt: null },
+    // Pinned events first (most recently pinned on top), then newest first
+    orderBy: [{ pinnedAt: { sort: "desc", nulls: "last" } }, { startsAt: "desc" }],
     select: {
       id: true,
       title: true,
@@ -24,6 +25,8 @@ export async function getOrganizerEventRows(organizerId: string) {
       city: true,
       startsAt: true,
       status: true,
+      pinnedAt: true,
+      mutedAt: true,
       tiers: { select: { quantity: true, quantitySold: true } },
     },
   });
@@ -33,7 +36,7 @@ export async function getOrganizerEventRows(organizerId: string) {
 /** Dashboard data for one event, or null if it doesn't exist or isn't this organizer's. */
 export async function getOrganizerEventDashboard(eventId: string, organizerId: string, now = new Date()) {
   const event = await prisma.event.findFirst({
-    where: { id: eventId, organizerId },
+    where: { id: eventId, organizerId, deletedAt: null },
     select: {
       id: true,
       title: true,

@@ -47,4 +47,16 @@ export const UsersIcon = (p: P) => (
 export const ChevronDownIcon = (p: P) => (
   <svg {...base(p)}><path d="m6 9 6 6 6-6" /></svg>
 );
+export const PinIcon = (p: P) => (
+  <svg {...base(p)}><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3-1-6Z" /><path d="M12 15v5" /></svg>
+);
+export const BellOffIcon = (p: P) => (
+  <svg {...base(p)}><path d="M6 16h11.5M8.7 5.2A6 6 0 0 1 18 10v3l1.5 3M6 10v3l-1.5 3M10 20h4M4 4l16 16" /></svg>
+);
+export const TrashIcon = (p: P) => (
+  <svg {...base(p)}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg>
+);
+export const MoreIcon = (p: P) => (
+  <svg {...base(p)}><circle cx="5" cy="12" r="1.3" /><circle cx="12" cy="12" r="1.3" /><circle cx="19" cy="12" r="1.3" /></svg>
+);
 export const CloseIcon = XIcon;
