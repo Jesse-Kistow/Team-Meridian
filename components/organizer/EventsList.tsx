@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { SearchIcon } from "./OrganizerIcons";
+import { BellOffIcon, MoreIcon, PinIcon, SearchIcon, TrashIcon } from "./OrganizerIcons";
 import { percent } from "./format";
-import type { EventStatus, OrganizerEventRow } from "./types";
+import DeleteEventDialog from "./DeleteEventDialog";
+import type { DeleteEventImpact, DeleteEventResult, EventStatus, OrganizerEventRow, RowActionResult } from "./types";
 
 type Props = {
   organizerName: string;
@@ -12,7 +13,86 @@ type Props = {
   createHref?: string;
   /** Rows link to `${basePath}/${id}` (dashboard) and `${basePath}/${id}/edit`. */
   basePath?: string;
+  /** Row actions. Pass server actions; a row's menu only shows the actions provided. */
+  onSetPinned?: (eventId: string, pinned: boolean) => Promise<RowActionResult>;
+  onSetMuted?: (eventId: string, muted: boolean) => Promise<RowActionResult>;
+  loadDeleteImpact?: (eventId: string) => Promise<{ ok: true; impact: DeleteEventImpact } | { ok: false; error: string }>;
+  onDelete?: (eventId: string, confirmation: string) => Promise<DeleteEventResult>;
 };
+
+type Notice = { kind: "ok" | "error"; text: string };
+
+/** The "⋯" menu on each row: pin, mute, delete. */
+function RowMenu({
+  event,
+  disabled,
+  onPin,
+  onMute,
+  onDelete,
+}: {
+  event: OrganizerEventRow;
+  disabled: boolean;
+  onPin?: () => void;
+  onMute?: () => void;
+  onDelete?: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent | KeyboardEvent) => {
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, [open]);
+
+  const item = "flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-[13px] font-semibold hover:bg-[#F7F5F1] disabled:opacity-50";
+  const pick = (fn?: () => void) => () => {
+    setOpen(false);
+    fn?.();
+  };
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-label={`More actions for ${event.title}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        disabled={disabled}
+        onClick={() => setOpen((x) => !x)}
+        className="flex h-[42px] w-[42px] items-center justify-center rounded-lg border border-[#E5E1E8] text-[#211E29] hover:bg-[#F7F5F1] disabled:opacity-50"
+      >
+        <MoreIcon width={18} height={18} />
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-[48px] z-20 w-52 overflow-hidden rounded-xl border border-[#E5E1E8] bg-white py-1 shadow-lg">
+          {onPin && (
+            <button type="button" role="menuitem" className={`${item} text-[#211E29]`} onClick={pick(onPin)}>
+              <PinIcon width={16} height={16} /> {event.pinned ? "Unpin" : "Pin to top"}
+            </button>
+          )}
+          {onMute && (
+            <button type="button" role="menuitem" className={`${item} text-[#211E29]`} onClick={pick(onMute)}>
+              <BellOffIcon width={16} height={16} /> {event.muted ? "Unmute" : "Mute (hide from Discover)"}
+            </button>
+          )}
+          {onDelete && (
+            <button type="button" role="menuitem" className={`${item} text-[#A53E50]`} onClick={pick(onDelete)}>
+              <TrashIcon width={16} height={16} /> Delete event
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 type Filter = "ALL" | EventStatus;
 
@@ -22,9 +102,37 @@ const badge: Record<EventStatus, { label: string; cls: string }> = {
   CANCELLED: { label: "Cancelled", cls: "bg-[#FBECEF] text-[#A53E50]" },
 };
 
-export default function EventsList({ organizerName, events, createHref = "/organizer/events/new", basePath = "/organizer/events" }: Props) {
+export default function EventsList({
+  organizerName,
+  events,
+  createHref = "/organizer/events/new",
+  basePath = "/organizer/events",
+  onSetPinned,
+  onSetMuted,
+  loadDeleteImpact,
+  onDelete,
+}: Props) {
   const [filter, setFilter] = useState<Filter>("ALL");
   const [query, setQuery] = useState("");
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<OrganizerEventRow | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [, startTransition] = useTransition();
+
+  // Server actions revalidate the page, so the list re-renders with fresh rows when they finish.
+  const runRowAction = (eventId: string, action: () => Promise<RowActionResult>, okText: string) =>
+    startTransition(async () => {
+      setBusyId(eventId);
+      setNotice(null);
+      try {
+        const r = await action();
+        setNotice(r.ok ? { kind: "ok", text: okText } : { kind: "error", text: r.error });
+      } catch {
+        setNotice({ kind: "error", text: "Something went wrong. Please try again." });
+      } finally {
+        setBusyId(null);
+      }
+    });
 
   const counts = useMemo(
     () => ({
@@ -81,7 +189,33 @@ export default function EventsList({ organizerName, events, createHref = "/organ
         ))}
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[#E5E1E8] bg-white">
+      {notice && (
+        <div
+          role={notice.kind === "error" ? "alert" : "status"}
+          className={`flex items-start justify-between gap-4 rounded-xl border p-4 text-sm ${notice.kind === "error" ? "border-[#F2B8B5] bg-[#FBE9E7] text-[#8C1D18]" : "border-[#BFE3D2] bg-[#E3F3EB] text-[#23745B]"}`}
+        >
+          <span>{notice.text}</span>
+          <button type="button" aria-label="Dismiss" onClick={() => setNotice(null)} className="font-bold">
+            ×
+          </button>
+        </div>
+      )}
+
+      {deleting && loadDeleteImpact && onDelete && (
+        <DeleteEventDialog
+          eventId={deleting.id}
+          eventTitle={deleting.title}
+          loadImpact={loadDeleteImpact}
+          onDelete={onDelete}
+          onClose={() => setDeleting(null)}
+          onDeleted={(message) => {
+            setDeleting(null);
+            setNotice({ kind: "ok", text: message });
+          }}
+        />
+      )}
+
+      <div className="rounded-2xl border border-[#E5E1E8] bg-white">
         <div className="flex flex-wrap items-center gap-2 border-b border-[#E5E1E8] px-6 py-5">
           {tabs.map((t) => (
             <button
@@ -126,8 +260,23 @@ export default function EventsList({ organizerName, events, createHref = "/organ
           return (
             <div key={e.id} className="grid gap-4 border-b border-[#E5E1E8] px-6 py-6 lg:grid-cols-[minmax(0,2.1fr)_1.1fr_0.9fr_0.9fr_minmax(0,2fr)] lg:items-center lg:py-[30px]">
               <div className="min-w-0">
-                <p className="truncate text-[17px] font-bold text-[#211E29]">{e.title}</p>
-                <p className="truncate text-xs text-[#79747F]">{e.venueLabel}</p>
+                <p className="flex min-w-0 items-center gap-1.5 text-[17px] font-bold text-[#211E29]">
+                  {e.pinned && (
+                    <span title="Pinned" className="shrink-0 text-[#713EFF]">
+                      <PinIcon width={16} height={16} />
+                      <span className="sr-only">Pinned: </span>
+                    </span>
+                  )}
+                  <span className="truncate">{e.title}</span>
+                </p>
+                <p className="flex min-w-0 items-center gap-2 text-xs text-[#79747F]">
+                  <span className="truncate">{e.venueLabel}</span>
+                  {e.muted && (
+                    <span title="Hidden from Discover and search" className="flex shrink-0 items-center gap-1 rounded-full bg-[#F1EFF3] px-2 py-0.5 text-[11px] font-bold text-[#5E5966]">
+                      <BellOffIcon width={12} height={12} /> Muted
+                    </span>
+                  )}
+                </p>
               </div>
               <div>
                 <p className="text-sm font-semibold text-[#211E29]">{e.dateLabel}</p>
@@ -143,12 +292,30 @@ export default function EventsList({ organizerName, events, createHref = "/organ
                 </p>
               </div>
               <div className="flex items-center gap-2.5 lg:justify-end">
-                <Link href={`${basePath}/${e.id}/edit`} className="rounded-lg border border-[#E5E1E8] px-[22px] py-[11px] text-[13px] font-bold text-[#211E29] hover:bg-[#F7F5F1]">
-                  Edit
-                </Link>
+                {/* Cancelled events are read-only, so there's nothing to edit */}
+                {e.status !== "CANCELLED" && (
+                  <Link href={`${basePath}/${e.id}/edit`} className="rounded-lg border border-[#E5E1E8] px-[22px] py-[11px] text-[13px] font-bold text-[#211E29] hover:bg-[#F7F5F1]">
+                    Edit
+                  </Link>
+                )}
                 <Link href={`${basePath}/${e.id}`} className="flex h-[42px] items-center justify-center rounded-xl bg-[#EEE7FF] px-5 text-sm font-bold text-[#713EFF] hover:bg-[#E2D6FF] lg:w-40">
                   Open dashboard
                 </Link>
+                <RowMenu
+                  event={e}
+                  disabled={busyId === e.id}
+                  onPin={onSetPinned && (() => runRowAction(e.id, () => onSetPinned(e.id, !e.pinned), e.pinned ? `Unpinned “${e.title}”.` : `Pinned “${e.title}” to the top.`))}
+                  onMute={
+                    onSetMuted &&
+                    (() =>
+                      runRowAction(
+                        e.id,
+                        () => onSetMuted(e.id, !e.muted),
+                        e.muted ? `“${e.title}” shows in Discover again.` : `Muted “${e.title}”. It's hidden from Discover and search, but its link and tickets still work.`,
+                      ))
+                  }
+                  onDelete={loadDeleteImpact && onDelete ? () => setDeleting(e) : undefined}
+                />
               </div>
             </div>
           );

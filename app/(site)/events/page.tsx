@@ -17,7 +17,8 @@ async function Discover({ searchParams }: { searchParams: Promise<Record<string,
   await connection();
   const now = new Date();
 
-  const upcoming = { status: "PUBLISHED" as const, endsAt: { gt: now } };
+  // Muted events stay on sale by direct link but are left out of Discover and search
+  const upcoming = { status: "PUBLISHED" as const, endsAt: { gt: now }, mutedAt: null };
 
   const [events, categories] = await Promise.all([
     prisma.event.findMany({

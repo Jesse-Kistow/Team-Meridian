@@ -154,11 +154,13 @@ export async function markOrderPaid(orderId: string): Promise<MarkPaidResult> {
     return await prisma.$transaction(async (tx) => {
       const order = await tx.order.findUnique({
         where: { id: orderId },
-        include: { items: true, event: { select: { title: true } } },
+        include: { items: true, event: { select: { title: true, status: true } } },
       });
       if (!order) return "not_found";
       if (order.status === "PAID") return "already_paid";
       if (order.status === "REFUNDED") return "needs_refund";
+      // The organizer cancelled or deleted the event while this payment was in flight
+      if (order.event.status === "CANCELLED") return "needs_refund";
 
       // Claim the order. The status check in the WHERE makes this safe against a
       // second call running at the same time: only one of them changes the row.
@@ -208,10 +210,13 @@ export async function markOrderPaid(orderId: string): Promise<MarkPaidResult> {
   }
 }
 
-/** Records that a late payment for a released order was refunded (its stock was already returned). */
+/**
+ * Records that a late payment was refunded: either its hold was released (its stock was
+ * already returned) or its event was cancelled while the buyer was paying.
+ */
 export async function markOrderRefunded(orderId: string) {
   await prisma.order.updateMany({
-    where: { id: orderId, status: { in: ["FAILED", "CANCELLED"] } },
+    where: { id: orderId, status: { in: ["PENDING", "FAILED", "CANCELLED"] } },
     data: { status: "REFUNDED", expiresAt: null },
   });
 }

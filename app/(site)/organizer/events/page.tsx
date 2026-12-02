@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import EventsList from "@/components/organizer/EventsList";
 import { getCurrentOrganizer, getOrganizerEventRows } from "@/lib/events/organizer-data";
+import { deleteEvent, getDeleteImpact, setEventMuted, setEventPinned } from "./_actions";
 
 // US-205: lists only the signed-in organizer's events, newest first.
 async function MyEvents() {
@@ -9,7 +10,16 @@ async function MyEvents() {
   if (!organizer) redirect("/");
 
   const events = await getOrganizerEventRows(organizer.id);
-  return <EventsList organizerName={organizer.organizationName ?? organizer.name} events={events} />;
+  return (
+    <EventsList
+      organizerName={organizer.organizationName ?? organizer.name}
+      events={events}
+      onSetPinned={setEventPinned}
+      onSetMuted={setEventMuted}
+      loadDeleteImpact={getDeleteImpact}
+      onDelete={deleteEvent}
+    />
+  );
 }
 
 export default function OrganizerEventsPage() {

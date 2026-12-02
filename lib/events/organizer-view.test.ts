@@ -28,7 +28,15 @@ describe("toOrganizerEventRow", () => {
       status: "PUBLISHED",
       sold: 210,
       capacity: 250,
+      pinned: false,
+      muted: false,
     });
+  });
+
+  it("flags pinned and muted events", () => {
+    const at = new Date("2026-12-01T00:00:00Z");
+    const row = toOrganizerEventRow({ id: "e3", title: "x", venue: "v", city: "c", startsAt: start, status: "PUBLISHED", pinnedAt: at, mutedAt: at, tiers: [] });
+    expect([row.pinned, row.muted]).toEqual([true, true]);
   });
 
   it("handles events with no tiers", () => {

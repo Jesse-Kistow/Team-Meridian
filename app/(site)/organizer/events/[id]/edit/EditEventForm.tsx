@@ -63,6 +63,7 @@ export default function EditEventForm({ event, eyebrow }: { event: EditableEvent
     <CreateEventForm
       initialValues={initialValues}
       eyebrow={eyebrow ?? "EDIT EVENT"}
+      heading="Edit event"
       statusLabel={event.status}
       backHref={`/organizer/events/${event.id}`}
       pending={pending}

@@ -11,7 +11,7 @@ async function EditEvent({ params }: { params: Promise<{ id: string }> }) {
 
   const { id } = await params;
   const event = await prisma.event.findFirst({
-    where: { id, organizerId: organizer.id },
+    where: { id, organizerId: organizer.id, deletedAt: null },
     select: {
       id: true,
       title: true,

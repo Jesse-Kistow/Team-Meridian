@@ -73,4 +73,21 @@ export type OrganizerEventRow = {
   status: EventStatus;
   sold: number;
   capacity: number;
+  pinned: boolean; // shown first in the list
+  muted: boolean; // hidden from Discover and search
 };
+
+// ---- Organizer events list: delete ----
+// What deleting an event will do, shown in step 1 of the delete dialog.
+export type DeleteEventImpact = {
+  title: string;
+  paidOrders: number;
+  ticketsSold: number;
+  attendees: number;
+  refundCents: number;
+  pendingOrders: number;
+  canHardDelete: boolean;
+};
+
+export type DeleteEventResult = { ok: true; message?: string } | { ok: false; error: string };
+export type RowActionResult = { ok: true } | { ok: false; error: string };

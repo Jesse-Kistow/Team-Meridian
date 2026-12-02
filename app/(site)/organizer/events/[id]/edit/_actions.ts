@@ -34,7 +34,7 @@ async function updateEvent(eventId: unknown, payload: EventPayload, status: "DRA
     await prisma.$transaction(async (tx) => {
       // Owner check: another organizer's event looks the same as a missing one
       const event = await tx.event.findFirst({
-        where: { id: eventId, organizerId: organizer.id },
+        where: { id: eventId, organizerId: organizer.id, deletedAt: null },
         select: {
           status: true,
           tiers: {
