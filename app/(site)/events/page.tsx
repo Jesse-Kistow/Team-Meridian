@@ -2,70 +2,122 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import DiscoverPage from "@/components/discover/DiscoverPage";
 import { prisma } from "@/lib/prisma";
-import { categoryKey, categoryPills, firstParam, toEventCard } from "@/lib/events/discover";
+import {
+  UNDER_25_CENTS,
+  categoriesForTopic,
+  categoryPills,
+  isFiltered,
+  parseDiscoverFilters,
+  toEventCard,
+  whenRange,
+  type DiscoverFilters,
+  type TopicKey,
+} from "@/lib/events/discover";
+import type { Prisma } from "@/generated/prisma/client";
 
 // There's no location feature yet, so the header shows a fixed city.
 const CITY_LABEL = "New York, NY";
 const MAX_RESULTS = 50;
 
+const cardSelect = {
+  id: true,
+  title: true,
+  venue: true,
+  city: true,
+  category: true,
+  imageUrl: true,
+  startsAt: true,
+  endsAt: true,
+  tiers: { select: { priceCents: true } },
+} satisfies Prisma.EventSelect;
+
+/** Prisma conditions for the filters in the URL (US-402, US-403). They all combine. */
+function filterWhere(f: DiscoverFilters, allCategories: string[], now: Date): Prisma.EventWhereInput[] {
+  const and: Prisma.EventWhereInput[] = [];
+  if (f.q) {
+    and.push({
+      OR: [
+        { title: { contains: f.q, mode: "insensitive" } },
+        { description: { contains: f.q, mode: "insensitive" } },
+        { venue: { contains: f.q, mode: "insensitive" } },
+        { category: { contains: f.q, mode: "insensitive" } },
+      ],
+    });
+  }
+  if (f.category) and.push({ category: { equals: f.category, mode: "insensitive" } });
+  if (f.topic) and.push({ category: { in: categoriesForTopic(allCategories, f.topic) } });
+  if (f.city) and.push({ city: { equals: f.city, mode: "insensitive" } });
+  const range = whenRange(f.when, now);
+  // Anything happening during the window, including events already under way
+  if (range) and.push({ startsAt: { lt: range.to }, endsAt: { gt: range.from } });
+  if (f.price === "free") and.push({ tiers: { some: { priceCents: 0 } } });
+  if (f.price === "under25") and.push({ tiers: { some: { priceCents: { lt: UNDER_25_CENTS } } } });
+  return and;
+}
+
 // US-401 to 405: public list of PUBLISHED events that haven't ended yet.
 async function Discover({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const params = await searchParams;
-  const q = firstParam(params.q);
-  const category = categoryKey(firstParam(params.category));
+  const filters = parseDiscoverFilters(await searchParams);
   // Render per request: the list depends on the current time and on newly published events
   await connection();
   const now = new Date();
 
   // Muted events stay on sale by direct link but are left out of Discover and search
-  const upcoming = { status: "PUBLISHED" as const, endsAt: { gt: now }, mutedAt: null };
+  const upcoming: Prisma.EventWhereInput = { status: "PUBLISHED", endsAt: { gt: now }, mutedAt: null };
 
-  const [events, categories] = await Promise.all([
-    prisma.event.findMany({
-      where: {
-        ...upcoming,
-        ...(category ? { category: { equals: category, mode: "insensitive" as const } } : {}),
-        ...(q
-          ? {
-              OR: [
-                { title: { contains: q, mode: "insensitive" as const } },
-                { description: { contains: q, mode: "insensitive" as const } },
-              ],
-            }
-          : {}),
-      },
+  // Pills, topics and the city picker come from what actually has upcoming events
+  const [categoryRows, cityRows] = await Promise.all([
+    prisma.event.findMany({ where: upcoming, distinct: ["category"], orderBy: { category: "asc" }, select: { category: true } }),
+    prisma.event.findMany({ where: upcoming, distinct: ["city"], orderBy: { city: "asc" }, select: { city: true } }),
+  ]);
+  const allCategories = categoryRows.map((c) => c.category);
+  const shared = {
+    cityLabel: CITY_LABEL,
+    filters,
+    categories: categoryPills(allCategories),
+    cities: [...new Set(cityRows.map((c) => c.city.trim()).filter(Boolean))],
+  };
+
+  if (isFiltered(filters)) {
+    const events = await prisma.event.findMany({
+      where: { ...upcoming, AND: filterWhere(filters, allCategories, now) },
       orderBy: { startsAt: "asc" },
       take: MAX_RESULTS,
-      select: {
-        id: true,
-        title: true,
-        venue: true,
-        city: true,
-        imageUrl: true,
-        startsAt: true,
-        tiers: { select: { priceCents: true } },
-      },
-    }),
-    // Pills come from the categories that actually have upcoming events
+      select: cardSelect,
+    });
+    return <DiscoverPage {...shared} mode="results" results={events.map((e) => toEventCard(e))} />;
+  }
+
+  const [next, free, withImages] = await Promise.all([
+    // Spotlight (1) + "Worth going out for" (2) + "Your next you had to be there" (4)
+    prisma.event.findMany({ where: upcoming, orderBy: { startsAt: "asc" }, take: 7, select: cardSelect }),
     prisma.event.findMany({
-      where: upcoming,
-      distinct: ["category"],
-      orderBy: { category: "asc" },
-      select: { category: true },
+      where: { ...upcoming, tiers: { some: { priceCents: 0 } } },
+      orderBy: { startsAt: "asc" },
+      take: 3,
+      select: cardSelect,
+    }),
+    // Photos for the guide cards, taken from upcoming events in each guide's topic
+    prisma.event.findMany({
+      where: { ...upcoming, imageUrl: { not: null } },
+      orderBy: { startsAt: "asc" },
+      take: 30,
+      select: { category: true, imageUrl: true },
     }),
   ]);
+  const imageFor = (topic: TopicKey) => withImages.find((e) => categoriesForTopic([e.category], topic).length)?.imageUrl ?? null;
 
-  const [first, ...rest] = events.map((e) => toEventCard(e));
+  const cards = next.map((e) => toEventCard(e));
   return (
     <DiscoverPage
-      cityLabel={CITY_LABEL}
-      rangeLabel="Upcoming"
-      activeCategory={category}
-      searchValue={q}
-      categories={categoryPills(categories.map((c) => c.category))}
-      // tag and tagline aren't stored on events, so the featured card shows without them
-      featured={first ?? null}
-      picks={rest}
+      {...shared}
+      mode="home"
+      // tag and tagline aren't stored on events, so the spotlight card shows without them
+      featured={cards[0] ?? null}
+      picks={cards.slice(1, 3)}
+      more={cards.slice(3, 7)}
+      free={free.map((e) => toEventCard(e))}
+      guideImages={{ nightlife: imageFor("nightlife"), workshops: imageFor("workshops") }}
     />
   );
 }
