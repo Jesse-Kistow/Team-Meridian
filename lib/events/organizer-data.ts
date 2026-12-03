@@ -13,7 +13,7 @@ export async function getCurrentOrganizer() {
   return user?.role === "ORGANIZER" ? user : null;
 }
 
-export async function getOrganizerEventRows(organizerId: string) {
+export async function getOrganizerEventRows(organizerId: string, now = new Date()) {
   const events = await prisma.event.findMany({
     where: { organizerId, deletedAt: null },
     // Pinned events first (most recently pinned on top), then newest first
@@ -24,13 +24,15 @@ export async function getOrganizerEventRows(organizerId: string) {
       venue: true,
       city: true,
       startsAt: true,
+      endsAt: true,
       status: true,
+      wentLiveAt: true,
       pinnedAt: true,
       mutedAt: true,
       tiers: { select: { quantity: true, quantitySold: true } },
     },
   });
-  return events.map((e) => toOrganizerEventRow(e));
+  return events.map((e) => toOrganizerEventRow(e, now));
 }
 
 /** Dashboard data for one event, or null if it doesn't exist or isn't this organizer's. */
@@ -45,6 +47,7 @@ export async function getOrganizerEventDashboard(eventId: string, organizerId: s
       startsAt: true,
       endsAt: true,
       status: true,
+      wentLiveAt: true,
       tiers: {
         orderBy: { createdAt: "asc" },
         select: { id: true, name: true, quantity: true, quantitySold: true },
