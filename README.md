@@ -1,4 +1,4 @@
-# Event Aggregator
+# LYME
 
 A platform for discovering, selling and managing event tickets, built by Team Meridian using Scrum (one-week sprints).
 

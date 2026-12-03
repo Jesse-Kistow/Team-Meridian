@@ -7,6 +7,31 @@
   --foreground: #171717;
 }
 
+/* LYME brand palette, derived from the logo (green #386631, orange #E5952A / #EE9D29).
+   Use these tokens (bg-brand, text-ink-muted, border-line, bg-night ...) instead of raw hex values. */
+@theme {
+  /* Primary: logo green. White text on brand is 6.8:1, on brand-hover 9.1:1. */
+  --color-brand: #386631;
+  --color-brand-hover: #2C5127;
+  --color-brand-soft: #E8F0E4;
+  --color-brand-tint: #D5E5CF;
+  --color-brand-light: #A9C7A0;
+  /* Accent: logo orange. Use on dark (night) backgrounds or with dark text; white text on it fails contrast. */
+  --color-accent: #E5952A;
+  --color-accent-bright: #EE9D29;
+  --color-accent-soft: #F6C98A;
+  /* Dark surfaces (hero, spotlight, check-in) */
+  --color-night: #1B2E18;
+  --color-night-raised: #27411F;
+  --color-night-line: #3A5733;
+  --color-night-deep: #0E1A0C;
+  --color-night-text: #D3DFCF;
+  /* Neutrals with a slight green tint */
+  --color-ink: #1E231D;
+  --color-ink-muted: #676D63;
+  --color-line: #E1E5DE;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

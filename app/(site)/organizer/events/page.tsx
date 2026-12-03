@@ -24,7 +24,7 @@ async function MyEvents() {
 
 export default function OrganizerEventsPage() {
   return (
-    <Suspense fallback={<p className="px-4 py-12 text-center text-sm text-[#79747F]">Loading your events…</p>}>
+    <Suspense fallback={<p className="px-4 py-12 text-center text-sm text-ink-muted">Loading your events…</p>}>
       <MyEvents />
     </Suspense>
   );

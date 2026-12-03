@@ -39,7 +39,7 @@ export default function EditEventForm({ event, eyebrow }: { event: EditableEvent
       if (result && !result.ok) setServerErrors(result.errors);
     });
 
-  if (!isClient) return <p className="px-4 py-12 text-center text-sm text-[#79747F]">Loading event…</p>;
+  if (!isClient) return <p className="px-4 py-12 text-center text-sm text-ink-muted">Loading event…</p>;
 
   const initialValues: EventFormValues = {
     title: event.title,

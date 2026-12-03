@@ -34,17 +34,17 @@ const ALL_EVENTS = discoverHref({}, { view: "all" });
 const THIS_WEEKEND = discoverHref({}, { when: "weekend" });
 const FREE_EVENTS = discoverHref({}, { price: "free" });
 
-const TILE_TINTS = ["bg-[#EAE0FF]", "bg-[#F9DED1]", "bg-[#F0E7C7]", "bg-[#DFE8DF]", "bg-[#DDE8EF]", "bg-[#E8DFF2]"];
+const TILE_TINTS = ["bg-brand-tint", "bg-[#F9DED1]", "bg-[#FBE7CC]", "bg-[#E6ECDA]", "bg-[#DDE8EF]", "bg-[#F0E7C7]"];
 
-const linkCls = "shrink-0 text-sm font-bold text-[#713EFF] hover:underline";
+const linkCls = "shrink-0 text-sm font-bold text-brand hover:underline";
 
 function SectionHeader({ title, sub, href, cta, level = 2 }: { title: string; sub?: string; href?: string; cta?: string; level?: 2 | 3 }) {
   const H = level === 2 ? "h2" : "h3";
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <div className="flex flex-col gap-1.5">
-        <H className="text-2xl font-extrabold text-[#211E29] sm:text-[30px] sm:leading-[42px]">{title}</H>
-        {sub && <p className="text-[15px] text-[#79747F]">{sub}</p>}
+        <H className="text-2xl font-extrabold text-ink sm:text-[30px] sm:leading-[42px]">{title}</H>
+        {sub && <p className="text-[15px] text-ink-muted">{sub}</p>}
       </div>
       {href && cta && (
         <Link href={href} className={linkCls}>
@@ -58,15 +58,15 @@ function SectionHeader({ title, sub, href, cta, level = 2 }: { title: string; su
 /** Search box, category pills, quick filters and the "More filters" panel. Shared by both modes. */
 function FilterBar({ filters, categories, cities, cityLabel, heading }: Shared & { heading: ReactNode }) {
   const pill = (active: boolean) =>
-    `flex h-[42px] items-center whitespace-nowrap rounded-full px-[18px] text-[13px] font-bold transition-colors ${active ? "bg-[#713EFF] text-white" : "border border-[#E5E1E8] bg-white text-[#211E29] hover:border-[#713EFF]"}`;
+    `flex h-[42px] items-center whitespace-nowrap rounded-full px-[18px] text-[13px] font-bold transition-colors ${active ? "bg-brand text-white" : "border border-line bg-white text-ink hover:border-brand"}`;
   const quick = (active: boolean) =>
-    `flex items-center whitespace-nowrap rounded-xl px-5 py-[13px] text-sm font-bold transition-colors ${active ? "bg-[#211534] text-white" : "border border-[#E5E1E8] bg-white text-[#211E29] hover:border-[#713EFF]"}`;
+    `flex items-center whitespace-nowrap rounded-xl px-5 py-[13px] text-sm font-bold transition-colors ${active ? "bg-night text-white" : "border border-line bg-white text-ink hover:border-brand"}`;
   const anyCategory = !filters.category && !filters.topic;
   // Clicking an active quick filter turns it off; the others stay
   const toggle = (changes: Partial<DiscoverFilters>, active: boolean) =>
     discoverHref(filters, active ? Object.fromEntries(Object.keys(changes).map((k) => [k, ""])) : changes);
   const moreActive = Boolean(filters.city || filters.when === "week");
-  const selectCls = "h-11 rounded-xl border border-[#E5E1E8] bg-white px-3 text-sm text-[#211E29] focus:border-[#713EFF] focus:outline-none";
+  const selectCls = "h-11 rounded-xl border border-line bg-white px-3 text-sm text-ink focus:border-brand focus:outline-none";
 
   return (
     <section id="browse" aria-label="Search and filters" className="flex scroll-mt-6 flex-col gap-[18px]">
@@ -78,12 +78,12 @@ function FilterBar({ filters, categories, cities, cityLabel, heading }: Shared &
       </div>
 
       <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
-        <form action="/events" method="get" role="search" className="flex h-[54px] w-full items-center gap-3 rounded-xl border border-[#E5E1E8] bg-white px-[18px] focus-within:border-[#713EFF] focus-within:ring-2 focus-within:ring-[#713EFF]/20 lg:max-w-[650px] lg:flex-1">
-          <SearchIcon className="shrink-0 text-[#79747F]" />
-          <input name="q" defaultValue={filters.q} placeholder="Artists, events, or a little adventure" aria-label="Search events" className="min-w-0 flex-1 bg-transparent text-sm text-[#211E29] outline-none placeholder:text-[#79747F]" />
+        <form action="/events" method="get" role="search" className="flex h-[54px] w-full items-center gap-3 rounded-xl border border-line bg-white px-[18px] focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 lg:max-w-[650px] lg:flex-1">
+          <SearchIcon className="shrink-0 text-ink-muted" />
+          <input name="q" defaultValue={filters.q} placeholder="Artists, events, or a little adventure" aria-label="Search events" className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted" />
           {/* Keep the other filters when searching */}
           {(["category", "topic", "when", "price", "city"] as const).map((k) => filters[k] && <input key={k} type="hidden" name={k} value={filters[k]} />)}
-          <button type="submit" aria-label="Search" className="text-[#713EFF] hover:text-[#5F2FE6]">
+          <button type="submit" aria-label="Search" className="text-brand hover:text-brand-hover">
             <SearchIcon width={18} height={18} />
           </button>
         </form>
@@ -126,10 +126,10 @@ function FilterBar({ filters, categories, cities, cityLabel, heading }: Shared &
             More filters <span className="ml-1.5 group-open:hidden">+</span>
             <span className="ml-1.5 hidden group-open:inline">−</span>
           </summary>
-          <form action="/events" method="get" className="mt-3 flex flex-wrap items-end gap-3 rounded-2xl border border-[#E5E1E8] bg-white p-4 sm:w-max">
+          <form action="/events" method="get" className="mt-3 flex flex-wrap items-end gap-3 rounded-2xl border border-line bg-white p-4 sm:w-max">
             {filters.q && <input type="hidden" name="q" value={filters.q} />}
             {filters.topic && <input type="hidden" name="topic" value={filters.topic} />}
-            <label className="flex flex-col gap-1 text-xs font-bold text-[#79747F]">
+            <label className="flex flex-col gap-1 text-xs font-bold text-ink-muted">
               When
               <select name="when" defaultValue={filters.when} className={selectCls}>
                 <option value="">Any time</option>
@@ -140,7 +140,7 @@ function FilterBar({ filters, categories, cities, cityLabel, heading }: Shared &
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-1 text-xs font-bold text-[#79747F]">
+            <label className="flex flex-col gap-1 text-xs font-bold text-ink-muted">
               Price
               <select name="price" defaultValue={filters.price} className={selectCls}>
                 <option value="">Any price</option>
@@ -151,7 +151,7 @@ function FilterBar({ filters, categories, cities, cityLabel, heading }: Shared &
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-1 text-xs font-bold text-[#79747F]">
+            <label className="flex flex-col gap-1 text-xs font-bold text-ink-muted">
               City
               <select name="city" defaultValue={filters.city} className={selectCls}>
                 <option value="">Any city</option>
@@ -162,7 +162,7 @@ function FilterBar({ filters, categories, cities, cityLabel, heading }: Shared &
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-1 text-xs font-bold text-[#79747F]">
+            <label className="flex flex-col gap-1 text-xs font-bold text-ink-muted">
               Category
               <select name="category" defaultValue={filters.category} className={selectCls}>
                 <option value="">Any category</option>
@@ -173,7 +173,7 @@ function FilterBar({ filters, categories, cities, cityLabel, heading }: Shared &
                 ))}
               </select>
             </label>
-            <button type="submit" className="h-11 rounded-xl bg-[#713EFF] px-5 text-sm font-bold text-white hover:bg-[#5F2FE6]">
+            <button type="submit" className="h-11 rounded-xl bg-brand px-5 text-sm font-bold text-white hover:bg-brand-hover">
               Apply
             </button>
           </form>
@@ -185,40 +185,40 @@ function FilterBar({ filters, categories, cities, cityLabel, heading }: Shared &
 
 function Hero({ featured }: { featured: FeaturedEvent | null }) {
   return (
-    <section className="grid overflow-hidden rounded-[28px] bg-[#211534] lg:min-h-[520px] lg:grid-cols-2">
+    <section className="grid overflow-hidden rounded-[28px] bg-night lg:min-h-[520px] lg:grid-cols-2">
       <div className="flex flex-col justify-between gap-10 px-6 py-10 sm:px-12 sm:py-11">
         <div className="flex flex-col gap-[18px]">
-          <p className="text-[11px] font-bold tracking-wide text-[#C9B5FF]">GOOD PLANS START HERE  /  NEW YORK</p>
+          <p className="text-[11px] font-bold tracking-wide text-accent-bright">GOOD PLANS START HERE  /  NEW YORK</p>
           <h1 className="text-5xl font-extrabold leading-[1.03] text-white sm:text-[64px]">
             Find your
             <br />
             next thing.
           </h1>
-          <p className="max-w-md text-[17px] leading-snug text-[#E0D8EA]">
+          <p className="max-w-md text-[17px] leading-snug text-night-text">
             Big nights. Small discoveries. A city full of stories. Make one of them yours.
           </p>
         </div>
         <div className="flex flex-wrap gap-4">
-          <Link href={THIS_WEEKEND} className="rounded-xl bg-[#713EFF] px-5 py-[13px] text-sm font-bold text-white hover:bg-[#5F2FE6]">
+          <Link href={THIS_WEEKEND} className="rounded-xl bg-accent-bright px-5 py-[13px] text-sm font-bold text-ink hover:bg-accent">
             Explore this weekend  ↗
           </Link>
-          <a href="#browse" className="rounded-xl bg-[#38294A] px-5 py-[13px] text-sm font-bold text-white hover:bg-[#4A3860]">
+          <a href="#browse" className="rounded-xl bg-night-raised px-5 py-[13px] text-sm font-bold text-white hover:bg-night-line">
             Just browsing  ↓
           </a>
         </div>
-        <p className="text-[10px] font-bold tracking-wide text-[#C9B5FF]">YOUR CITY. YOUR PEOPLE. YOUR NEXT GREAT STORY.</p>
+        <p className="text-[10px] font-bold tracking-wide text-accent-bright">YOUR CITY. YOUR PEOPLE. YOUR NEXT GREAT STORY.</p>
       </div>
       <div className="relative flex min-h-[280px] items-end p-6 sm:p-[30px]">
         {featured?.imageUrl ? (
           <Cover url={featured.imageUrl} className="absolute inset-0 h-full w-full" />
         ) : (
-          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,#8F67FF_0%,#4B2A99_40%,#211534_80%)]" />
+          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,#EE9D29_0%,#386631_40%,#1B2E18_80%)]" />
         )}
         <Link
           href={discoverHref({}, { topic: "nightlife" })}
-          className="relative flex flex-col gap-1.5 rounded-2xl bg-[#211534] px-5 py-4 text-white transition-colors hover:bg-[#2E1E48]"
+          className="relative flex flex-col gap-1.5 rounded-2xl bg-night px-5 py-4 text-white transition-colors hover:bg-night-raised"
         >
-          <span className="text-[11px] font-bold text-[#C9B5FF]">THE CITY, AFTER FIVE</span>
+          <span className="text-[11px] font-bold text-accent-bright">THE CITY, AFTER FIVE</span>
           <span className="text-xl font-bold">Good company. Better views.  ↗</span>
         </Link>
       </div>
@@ -229,7 +229,7 @@ function Hero({ featured }: { featured: FeaturedEvent | null }) {
 function TopicTiles() {
   return (
     <section id="interests" className="flex scroll-mt-6 flex-col gap-6">
-      <h2 className="text-[28px] font-extrabold text-[#211E29]">Follow your curiosity.</h2>
+      <h2 className="text-[28px] font-extrabold text-ink">Follow your curiosity.</h2>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         {TOPICS.map((t, i) => (
           <Link
@@ -237,12 +237,12 @@ function TopicTiles() {
             href={discoverHref({}, { topic: t.key })}
             className={`group flex flex-col gap-3.5 rounded-2xl px-[18px] py-[22px] transition-transform hover:-translate-y-0.5 ${TILE_TINTS[i % TILE_TINTS.length]}`}
           >
-            <span className="flex justify-between text-[11px] font-bold text-[#713EFF]">
+            <span className="flex justify-between text-[11px] font-bold text-brand">
               {String(i + 1).padStart(2, "0")}
               <span aria-hidden>↗</span>
             </span>
-            <span className="text-lg font-bold text-[#211E29]">{t.label}</span>
-            <span className="text-xs text-[#211E29]">{t.blurb}</span>
+            <span className="text-lg font-bold text-ink">{t.label}</span>
+            <span className="text-xs text-ink">{t.blurb}</span>
           </Link>
         ))}
       </div>
@@ -251,9 +251,9 @@ function TopicTiles() {
 }
 
 function GuideCard({ dark, eyebrow, title, body, cta, href, image }: { dark?: boolean; eyebrow: string; title: string; body: string; cta: string; href: string; image: string | null }) {
-  const text = dark ? "text-white" : "text-[#211E29]";
+  const text = dark ? "text-white" : "text-ink";
   return (
-    <Link href={href} className={`group flex min-h-[320px] overflow-hidden rounded-[22px] ${dark ? "bg-[#261A3D]" : "bg-[#E9E0F6]"}`}>
+    <Link href={href} className={`group flex min-h-[320px] overflow-hidden rounded-[22px] ${dark ? "bg-night" : "bg-brand-soft"}`}>
       <div className={`flex flex-1 flex-col justify-between gap-6 p-7 ${text}`}>
         <div className="flex flex-col gap-3">
           <p className="text-[10px] font-bold tracking-wide">{eyebrow}</p>
@@ -269,17 +269,17 @@ function GuideCard({ dark, eyebrow, title, body, cta, href, image }: { dark?: bo
 
 function InterestsCta() {
   return (
-    <section className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-[#EAE0FF] p-6 sm:p-10 lg:flex-row lg:items-center">
+    <section className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-brand-tint p-6 sm:p-10 lg:flex-row lg:items-center">
       <div className="flex max-w-[750px] flex-col gap-3">
-        <p className="text-[11px] font-bold tracking-wide text-[#713EFF]">A LITTLE MORE YOU</p>
-        <h2 className="text-3xl font-extrabold text-[#211E29] sm:text-[34px]">Good taste deserves great plans.</h2>
-        <p className="text-[15px] text-[#211E29]">Pick what you love. Save what catches your eye. Find more of your kind of thing.</p>
+        <p className="text-[11px] font-bold tracking-wide text-brand">A LITTLE MORE YOU</p>
+        <h2 className="text-3xl font-extrabold text-ink sm:text-[34px]">Good taste deserves great plans.</h2>
+        <p className="text-[15px] text-ink">Pick what you love. Save what catches your eye. Find more of your kind of thing.</p>
       </div>
       <div className="flex flex-col gap-3">
-        <a href="#interests" className="rounded-xl bg-[#713EFF] px-[22px] py-[15px] text-sm font-bold text-white hover:bg-[#5F2FE6]">
+        <a href="#interests" className="rounded-xl bg-brand px-[22px] py-[15px] text-sm font-bold text-white hover:bg-brand-hover">
           Choose your interests  ↗
         </a>
-        <p className="text-[11px] text-[#79747F]">Music  ·  Culture  ·  Food  ·  And more</p>
+        <p className="text-[11px] text-ink-muted">Music  ·  Culture  ·  Food  ·  And more</p>
       </div>
     </section>
   );
@@ -290,11 +290,11 @@ function Home({ featured, picks, more, free, guideImages, ...shared }: HomeProps
   return (
     <>
       <Hero featured={featured} />
-      <FilterBar {...shared} heading={<h2 className="text-[26px] font-extrabold text-[#211E29]">What are you in the mood for?</h2>} />
+      <FilterBar {...shared} heading={<h2 className="text-[26px] font-extrabold text-ink">What are you in the mood for?</h2>} />
       <TopicTiles />
 
       {noEvents ? (
-        <p className="rounded-2xl border border-[#E5E1E8] bg-white px-6 py-14 text-center text-sm text-[#79747F]">No upcoming events yet. Published events show up here.</p>
+        <p className="rounded-2xl border border-line bg-white px-6 py-14 text-center text-sm text-ink-muted">No upcoming events yet. Published events show up here.</p>
       ) : (
         <>
           <section className="flex flex-col gap-6">
@@ -304,8 +304,8 @@ function Home({ featured, picks, more, free, guideImages, ...shared }: HomeProps
               {picks.length > 0 && (
                 <div className="flex flex-col gap-[18px]">
                   <div className="flex items-start justify-between">
-                    <h3 className="text-[23px] font-extrabold text-[#211E29]">Worth going out for</h3>
-                    <Link href={ALL_EVENTS} className="text-[13px] font-bold text-[#713EFF] hover:underline">
+                    <h3 className="text-[23px] font-extrabold text-ink">Worth going out for</h3>
+                    <Link href={ALL_EVENTS} className="text-[13px] font-bold text-brand hover:underline">
                       See all ↗
                     </Link>
                   </div>
@@ -387,15 +387,15 @@ function Results({ results, ...shared }: ResultsProps) {
         {...shared}
         heading={
           <div className="flex flex-col gap-1.5">
-            <p className="text-[11px] font-extrabold tracking-wide text-[#713EFF]">
+            <p className="text-[11px] font-extrabold tracking-wide text-brand">
               <Link href="/events" className="hover:underline">DISCOVER</Link>  /  {active.length ? "RESULTS" : "ALL EVENTS"}
             </p>
-            <h1 className="text-3xl font-extrabold text-[#211E29] sm:text-4xl">{active.length ? active.join(" · ") : "Every upcoming event"}</h1>
+            <h1 className="text-3xl font-extrabold text-ink sm:text-4xl">{active.length ? active.join(" · ") : "Every upcoming event"}</h1>
           </div>
         }
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#79747F]">{count}</p>
+        <p className="text-sm text-ink-muted">{count}</p>
         {active.length > 0 && (
           <Link href="/events" className={linkCls}>
             Clear filters
@@ -403,9 +403,9 @@ function Results({ results, ...shared }: ResultsProps) {
         )}
       </div>
       {results.length === 0 ? (
-        <p className="rounded-2xl border border-[#E5E1E8] bg-white px-6 py-14 text-center text-sm text-[#79747F]">
+        <p className="rounded-2xl border border-line bg-white px-6 py-14 text-center text-sm text-ink-muted">
           Nothing matches those filters yet.{" "}
-          <Link href={ALL_EVENTS} className="font-bold text-[#713EFF] hover:underline">
+          <Link href={ALL_EVENTS} className="font-bold text-brand hover:underline">
             See all events
           </Link>
         </p>

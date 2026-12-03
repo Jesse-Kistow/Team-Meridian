@@ -43,7 +43,7 @@ export default function EditNameForm({ currentName, onDone }: EditNameFormProps)
         value={name}
         onChange={(event) => setName(event.target.value)}
         maxLength={80}
-        className="mt-2 h-12 w-full rounded-xl border border-zinc-200 bg-white px-4 text-sm outline-none focus:border-violet-600"
+        className="mt-2 h-12 w-full rounded-xl border border-zinc-200 bg-white px-4 text-sm outline-none focus:border-brand"
       />
       {error && (
         <p role="alert" className="mt-2 text-xs text-red-600">
@@ -54,7 +54,7 @@ export default function EditNameForm({ currentName, onDone }: EditNameFormProps)
         <button
           type="submit"
           disabled={pending}
-          className="h-10 rounded-xl bg-violet-600 px-5 text-sm font-bold text-white hover:bg-violet-700 disabled:opacity-60"
+          className="h-10 rounded-xl bg-brand px-5 text-sm font-bold text-white hover:bg-brand-hover disabled:opacity-60"
         >
           {pending ? "Saving..." : "Save"}
         </button>
@@ -69,7 +69,7 @@ export default function EditNameForm({ currentName, onDone }: EditNameFormProps)
       <button
         type="button"
         onClick={() => openUserProfile()}
-        className="mt-4 text-xs font-semibold text-violet-600"
+        className="mt-4 text-xs font-semibold text-brand"
       >
         Change email or password ↗
       </button>

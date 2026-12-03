@@ -1,4 +1,4 @@
-# Event Aggregator: Product Backlog
+# LYME: Product Backlog
 
 Team Meridian. One-week sprints. Draft for the team to review and edit together.
 

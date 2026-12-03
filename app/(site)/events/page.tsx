@@ -125,7 +125,7 @@ async function Discover({ searchParams }: { searchParams: Promise<Record<string,
 // Reading searchParams needs a <Suspense> boundary under Cache Components.
 export default function EventsPage({ searchParams }: PageProps<"/events">) {
   return (
-    <Suspense fallback={<p className="px-4 py-12 text-center text-sm text-[#79747F]">Loading events…</p>}>
+    <Suspense fallback={<p className="px-4 py-12 text-center text-sm text-ink-muted">Loading events…</p>}>
       <Discover searchParams={searchParams} />
     </Suspense>
   );

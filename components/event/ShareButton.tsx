@@ -16,7 +16,7 @@ type Props = {
 export default function ShareButton({
   title,
   path,
-  className = "flex items-center gap-2.5 text-[13px] text-[#211E29] hover:text-[#713EFF]",
+  className = "flex items-center gap-2.5 text-[13px] text-ink hover:text-brand",
   label = "Share",
 }: Props) {
   const [copied, setCopied] = useState(false);

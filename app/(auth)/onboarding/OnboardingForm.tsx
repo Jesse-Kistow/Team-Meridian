@@ -69,7 +69,7 @@ export default function OnboardingForm() {
   return (
     <div className="w-full max-w-lg">
       <h1 className="text-4xl font-extrabold text-neutral-800">
-        How will you use Event Aggregator?
+        How will you use LYME?
       </h1>
       <p className="mt-2 text-base text-zinc-500">
         Choose your account type to get started.
@@ -87,11 +87,11 @@ export default function OnboardingForm() {
               onClick={() => setRole(option.role)}
               className={`flex min-h-28 w-full items-center gap-5 rounded-2xl border-2 p-6 text-left transition ${
                 selected
-                  ? "border-violet-600 bg-violet-100"
-                  : "border-zinc-200 bg-white hover:border-violet-300"
+                  ? "border-brand bg-brand-soft"
+                  : "border-zinc-200 bg-white hover:border-brand-light"
               }`}
             >
-              <span className="text-violet-600">{option.icon}</span>
+              <span className="text-brand">{option.icon}</span>
               <span className="flex-1">
                 <span className="block text-lg font-bold text-neutral-800">
                   {option.title}
@@ -102,7 +102,7 @@ export default function OnboardingForm() {
               </span>
               <span
                 className={`size-6 shrink-0 rounded-full bg-white ${
-                  selected ? "border-[7px] border-violet-600" : "border-2 border-zinc-200"
+                  selected ? "border-[7px] border-brand" : "border-2 border-zinc-200"
                 }`}
               />
             </button>
@@ -114,7 +114,7 @@ export default function OnboardingForm() {
         type="button"
         onClick={handleContinue}
         disabled={pending}
-        className="mt-8 h-14 w-full rounded-xl bg-violet-600 text-base font-bold text-white hover:bg-violet-700 disabled:opacity-60"
+        className="mt-8 h-14 w-full rounded-xl bg-brand text-base font-bold text-white hover:bg-brand-hover disabled:opacity-60"
       >
         {pending ? "Saving..." : "Continue →"}
       </button>

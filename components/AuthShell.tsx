@@ -15,7 +15,7 @@ export default function AuthShell({ children, altHref, altLabel }: AuthShellProp
   return (
     <div className={`${inter.className} flex min-h-screen bg-stone-100`}>
       {/* Left: photo panel (hidden on small screens) */}
-      <div className="relative hidden w-[45%] flex-col justify-end gap-6 overflow-hidden bg-indigo-950 p-16 lg:flex">
+      <div className="relative hidden w-[45%] flex-col justify-end gap-6 overflow-hidden bg-night p-16 lg:flex">
         <Image
           src="/auth-hero.jpg"
           alt=""
@@ -24,7 +24,7 @@ export default function AuthShell({ children, altHref, altLabel }: AuthShellProp
           sizes="45vw"
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(15,23,42,0.1),rgba(15,23,42,0.95))]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(14,26,12,0.1),rgba(14,26,12,0.95))]" />
         <div className="relative text-xs font-extrabold text-white">
           GOOD MUSIC. BETTER COMPANY.
         </div>
@@ -39,11 +39,12 @@ export default function AuthShell({ children, altHref, altLabel }: AuthShellProp
       {/* Right: top bar, then the slot for Clerk's form */}
       <div className="flex flex-1 flex-col gap-6 px-6 py-12 sm:px-12 xl:px-24">
         <div className="flex items-center justify-between">
-          <Link href="/" className="text-xs font-extrabold text-violet-600">
-            EVENT AGGREGATOR
+          <Link href="/" className="flex items-center gap-2.5 text-base font-black tracking-wide text-brand">
+            <Image src="/lyme-logo.svg" alt="" width={32} height={32} className="size-8" />
+            LYME
           </Link>
           {altHref && altLabel && (
-            <Link href={altHref} className="text-xs font-bold text-violet-600">
+            <Link href={altHref} className="text-xs font-bold text-brand">
               {altLabel} ↗
             </Link>
           )}
