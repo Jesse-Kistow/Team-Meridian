@@ -20,7 +20,7 @@ async function MyTicketsContent() {
       order: { select: { status: true } },
       tier: { select: { id: true, name: true } },
       event: {
-        select: { id: true, title: true, venue: true, city: true, imageUrl: true, startsAt: true, endsAt: true, status: true },
+        select: { id: true, title: true, venue: true, city: true, imageUrl: true, startsAt: true, endsAt: true, status: true, wentLiveAt: true },
       },
     },
   });

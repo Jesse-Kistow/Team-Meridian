@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CalendarIcon, PinIcon } from "./EventIcons";
 import ShareButton from "./ShareButton";
+import LiveBadge from "../LiveBadge";
 import { formatMoney, initials } from "../organizer/format";
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
     venue: string;
     address?: string | null; // falls back to the city
     ageRestriction?: string | null; // "21+"
+    live?: boolean; // happening right now: show the red LIVE badge
   };
   organizer: { name: string; verified?: boolean; eventCount?: number };
   /** Lowest tier price in cents, or null if no tiers. */
@@ -55,7 +57,10 @@ export default function EventDetail({ event, organizer, fromPriceCents, soldOut 
           )}
 
           <div className="flex flex-col items-start gap-3">
-            <span className="rounded-full bg-[#EEE7FF] px-3 py-[7px] text-[11px] font-bold uppercase text-[#713EFF]">{event.category}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-[#EEE7FF] px-3 py-[7px] text-[11px] font-bold uppercase text-[#713EFF]">{event.category}</span>
+              <LiveBadge live={Boolean(event.live)} className="py-[7px] text-[11px]" />
+            </div>
             <h1 className="break-words text-4xl font-black uppercase leading-none text-[#211E29] sm:text-6xl">{event.title}</h1>
             {event.tagline && <p className="text-lg text-[#79747F]">{event.tagline}</p>}
           </div>

@@ -81,6 +81,23 @@ describe("toEventCard extras", () => {
     expect(card.category).toBe("Art & Culture");
     expect(card.dateBlock).toEqual({ day: "23", weekday: "FRI", month: "OCT", timeRange: "6 – 9 PM" });
   });
+
+  it("marks the card live while the event is happening, or after the organizer went live", () => {
+    const e = {
+      id: "e3",
+      title: "Gallery Walk",
+      venue: "Chelsea",
+      city: "New York",
+      imageUrl: null,
+      startsAt: new Date("2026-10-23T22:00:00Z"),
+      endsAt: new Date("2026-10-24T01:00:00Z"),
+      tiers: [],
+    };
+    expect(toEventCard(e, new Date("2026-10-23T23:00:00Z")).live).toBe(true);
+    expect(toEventCard(e, new Date("2026-10-23T21:00:00Z")).live).toBeUndefined();
+    expect(toEventCard(e, new Date("2026-10-24T01:00:00Z")).live).toBeUndefined();
+    expect(toEventCard({ ...e, wentLiveAt: new Date("2026-10-23T20:30:00Z") }, new Date("2026-10-23T21:00:00Z")).live).toBe(true);
+  });
 });
 
 describe("dateBlock", () => {

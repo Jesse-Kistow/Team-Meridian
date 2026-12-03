@@ -5,6 +5,7 @@ export type UpcomingTicket = {
   locationLabel: string; // "The Glasshouse, Brooklyn"
   imageUrl: string | null;
   status: "CONFIRMED" | "CANCELLED";
+  live: boolean; // the event is happening right now: show the red LIVE badge
   ticketCount: number; // tickets in this order for this event
   tierName: string;
   holderName: string;

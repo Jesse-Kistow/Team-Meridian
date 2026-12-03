@@ -1,5 +1,6 @@
 // Pure helpers for the public Discover page (/events). No Prisma or Next imports, so they're unit tested.
 import type { CategoryPill, EventCardData } from "../../components/discover/types";
+import { isLive } from "./live";
 
 // Same zone as lib/events/public.ts: events don't store a time zone yet.
 const DISPLAY_TIME_ZONE = "America/New_York";
@@ -33,6 +34,7 @@ export type DiscoverRecord = {
   imageUrl: string | null;
   startsAt: Date;
   endsAt?: Date;
+  wentLiveAt?: Date | null;
   category?: string;
   tiers: { priceCents: number }[];
 };
@@ -40,7 +42,9 @@ export type DiscoverRecord = {
 export const fromPriceCents = (tiers: { priceCents: number }[]) =>
   tiers.length ? Math.min(...tiers.map((t) => t.priceCents)) : null;
 
-export function toEventCard(e: DiscoverRecord, timeZone = DISPLAY_TIME_ZONE): EventCardData {
+/** Discover only lists published events, so `now` alone decides whether a card shows LIVE. */
+export function toEventCard(e: DiscoverRecord, now?: Date, timeZone = DISPLAY_TIME_ZONE): EventCardData {
+  const live = Boolean(now && e.endsAt && isLive({ status: "PUBLISHED", startsAt: e.startsAt, endsAt: e.endsAt, wentLiveAt: e.wentLiveAt }, now));
   return {
     id: e.id,
     title: e.title,
@@ -50,6 +54,7 @@ export function toEventCard(e: DiscoverRecord, timeZone = DISPLAY_TIME_ZONE): Ev
     imageUrl: e.imageUrl,
     ...(e.category ? { category: e.category.trim() } : {}),
     ...(e.endsAt ? { dateBlock: dateBlock(e.startsAt, e.endsAt, timeZone) } : {}),
+    ...(live ? { live } : {}),
   };
 }
 

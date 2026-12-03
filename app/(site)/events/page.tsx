@@ -28,6 +28,7 @@ const cardSelect = {
   imageUrl: true,
   startsAt: true,
   endsAt: true,
+  wentLiveAt: true,
   tiers: { select: { priceCents: true } },
 } satisfies Prisma.EventSelect;
 
@@ -88,7 +89,7 @@ async function Discover({ searchParams }: { searchParams: Promise<Record<string,
       take: MAX_RESULTS,
       select: cardSelect,
     });
-    return <DiscoverPage {...shared} mode="results" results={events.map((e) => toEventCard(e))} />;
+    return <DiscoverPage {...shared} mode="results" results={events.map((e) => toEventCard(e, now))} />;
   }
 
   const [next, free, withImages] = await Promise.all([
@@ -110,7 +111,7 @@ async function Discover({ searchParams }: { searchParams: Promise<Record<string,
   ]);
   const imageFor = (topic: TopicKey) => withImages.find((e) => categoriesForTopic([e.category], topic).length)?.imageUrl ?? null;
 
-  const cards = next.map((e) => toEventCard(e));
+  const cards = next.map((e) => toEventCard(e, now));
   return (
     <DiscoverPage
       {...shared}
@@ -119,7 +120,7 @@ async function Discover({ searchParams }: { searchParams: Promise<Record<string,
       featured={cards[0] ?? null}
       picks={cards.slice(1, 3)}
       more={cards.slice(3, 7)}
-      free={free.map((e) => toEventCard(e))}
+      free={free.map((e) => toEventCard(e, now))}
       guideImages={{ nightlife: imageFor("nightlife"), workshops: imageFor("workshops") }}
     />
   );

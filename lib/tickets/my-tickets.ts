@@ -1,6 +1,7 @@
 // Turns the signed-in user's Ticket rows into the My Tickets props (US-602, US-604).
 // Pure, so it's unit tested. Tickets bought together (same order and tier) show as one card.
 import type { PastTicket, UpcomingTicket } from "../../components/tickets/types";
+import { isLive } from "../events/live";
 import { DISPLAY_TIME_ZONE, dayLabel, fmt, shortTicketCode, timeLabel } from "./display";
 
 export type TicketRecord = {
@@ -18,6 +19,7 @@ export type TicketRecord = {
     startsAt: Date;
     endsAt: Date;
     status: "DRAFT" | "PUBLISHED" | "CANCELLED";
+    wentLiveAt?: Date | null;
   };
 };
 
@@ -60,13 +62,15 @@ export function toMyTickets(
     .sort((a, b) => a.first.event.startsAt.getTime() - b.first.event.startsAt.getTime())
     .map(({ first, tickets }): UpcomingTicket => {
       const e = first.event;
+      const cancelled = tickets.every(isCancelled);
       return {
         id: first.id,
         eventTitle: e.title,
         dateLabel: `${dayLabel(e.startsAt, timeZone)} · ${timeLabel(e.startsAt, timeZone)}`,
         locationLabel: `${e.venue}, ${e.city}`,
         imageUrl: e.imageUrl,
-        status: tickets.every(isCancelled) ? "CANCELLED" : "CONFIRMED",
+        status: cancelled ? "CANCELLED" : "CONFIRMED",
+        live: !cancelled && isLive(e, now),
         ticketCount: tickets.length,
         tierName: first.tier.name,
         holderName,

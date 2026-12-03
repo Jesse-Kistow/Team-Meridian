@@ -6,6 +6,7 @@ export type EventCardData = {
   fromPriceCents: number | null; // lowest tier price; null = no tiers yet
   imageUrl: string | null;
   category?: string; // as the organizer typed it, e.g. "Food & drink"
+  live?: boolean; // happening right now: show the red LIVE badge
   /** Calendar-style parts for the free-event cards. */
   dateBlock?: { day: string; weekday: string; month: string; timeRange: string };
 };

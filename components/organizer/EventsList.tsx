@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BellOffIcon, BroadcastIcon, MoreIcon, PinIcon, SearchIcon, TrashIcon } from "./OrganizerIcons";
 import { percent } from "./format";
 import DeleteEventDialog from "./DeleteEventDialog";
+import LiveBadge from "../LiveBadge";
 import type { DeleteEventImpact, DeleteEventResult, EventStatus, OrganizerEventRow, RowActionResult } from "./types";
 
 type Props = {
@@ -23,25 +24,6 @@ type Props = {
 };
 
 type Notice = { kind: "ok" | "error"; text: string };
-
-/** Next to each event's name: red while the event is live, greyed out otherwise. */
-function LiveBadge({ live }: { live: boolean }) {
-  return (
-    <span
-      title={live ? "This event is live now" : "Not live"}
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-extrabold tracking-wider ${
-        live ? "bg-[#E5263B] text-white shadow-[0_0_0_3px_rgba(229,38,59,0.15)]" : "bg-[#F1EFF3] text-[#B3AEB9]"
-      }`}
-    >
-      <span className="relative flex h-1.5 w-1.5">
-        {live && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75 motion-reduce:animate-none" />}
-        <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${live ? "bg-white" : "bg-[#C9C4CF]"}`} />
-      </span>
-      LIVE
-      <span className="sr-only">{live ? " now" : " (not live)"}</span>
-    </span>
-  );
-}
 
 /** The "⋯" menu on each row: go live, pin, mute, delete. */
 function RowMenu({
@@ -305,7 +287,7 @@ export default function EventsList({
                     </span>
                   )}
                   <span className="truncate">{e.title}</span>
-                  <LiveBadge live={e.live} />
+                  <LiveBadge live={e.live} showWhenOff />
                 </p>
                 <p className="flex min-w-0 items-center gap-2 text-xs text-[#79747F]">
                   <span className="truncate">{e.venueLabel}</span>

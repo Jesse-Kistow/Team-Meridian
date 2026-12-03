@@ -33,6 +33,16 @@ describe("shortTicketCode", () => {
 });
 
 describe("toMyTickets", () => {
+  it("marks a ticket live while its event is happening, but not once cancelled", () => {
+    const during = new Date("2026-12-05T01:00:00Z");
+    expect(toMyTickets([ticket("a1")], "Maya", now).upcoming[0].live).toBe(false);
+    expect(toMyTickets([ticket("a1")], "Maya", during).upcoming[0].live).toBe(true);
+    const early = ticket("a1");
+    early.event.wentLiveAt = new Date("2026-11-25T11:00:00Z");
+    expect(toMyTickets([early], "Maya", now).upcoming[0].live).toBe(true);
+    expect(toMyTickets([ticket("a1", { status: "CANCELLED" })], "Maya", during).upcoming[0].live).toBe(false);
+  });
+
   it("groups tickets from the same order and tier into one card", () => {
     const { upcoming, past } = toMyTickets([ticket("a1"), ticket("a2")], "Maya", now);
     expect(past).toEqual([]);

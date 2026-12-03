@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import LiveBadge from "../LiveBadge";
 import type { PastTicket, UpcomingTicket } from "./types";
 
 type Props = {
@@ -85,7 +86,10 @@ export default function MyTickets({ upcoming, past, initialTab = "upcoming", dis
                     <div className="h-[158px] w-full shrink-0 rounded-xl bg-gradient-to-br from-[#EEE7FF] to-[#B598FF] sm:w-60" />
                   )}
                   <div className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
-                    <span className={`rounded-full px-2.5 py-[5px] text-[11px] font-bold ${t.status === "CONFIRMED" ? "bg-[#EAF5EE] text-[#26704B]" : "bg-[#FBECEF] text-[#A53E50]"}`}>{t.status}</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`rounded-full px-2.5 py-[5px] text-[11px] font-bold ${t.status === "CONFIRMED" ? "bg-[#EAF5EE] text-[#26704B]" : "bg-[#FBECEF] text-[#A53E50]"}`}>{t.status}</span>
+                      <LiveBadge live={t.live} className="py-[5px] text-[11px]" />
+                    </div>
                     <h2 className="break-words text-[28px] font-extrabold leading-tight text-[#211E29]">{t.eventTitle}</h2>
                     <p className="text-[15px] font-medium text-[#211E29]">{t.dateLabel}</p>
                     <p className="text-sm text-[#79747F]">{t.locationLabel}</p>
