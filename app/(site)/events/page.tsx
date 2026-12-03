@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma";
 import {
   UNDER_25_CENTS,
   categoriesForTopic,
-  categoryPills,
   isFiltered,
   parseDiscoverFilters,
   toEventCard,
@@ -13,6 +12,7 @@ import {
   type DiscoverFilters,
   type TopicKey,
 } from "@/lib/events/discover";
+import { OTHER_CATEGORY, customCategories, discoverCategoryPills } from "@/lib/events/categories";
 import type { Prisma } from "@/generated/prisma/client";
 
 // There's no location feature yet, so the header shows a fixed city.
@@ -44,7 +44,9 @@ function filterWhere(f: DiscoverFilters, allCategories: string[], now: Date): Pr
       ],
     });
   }
-  if (f.category) and.push({ category: { equals: f.category, mode: "insensitive" } });
+  // "Other" covers every category an organizer typed in themselves
+  if (f.category === OTHER_CATEGORY) and.push({ category: { in: customCategories(allCategories) } });
+  else if (f.category) and.push({ category: { equals: f.category, mode: "insensitive" } });
   if (f.topic) and.push({ category: { in: categoriesForTopic(allCategories, f.topic) } });
   if (f.city) and.push({ city: { equals: f.city, mode: "insensitive" } });
   const range = whenRange(f.when, now);
@@ -65,7 +67,8 @@ async function Discover({ searchParams }: { searchParams: Promise<Record<string,
   // Muted events stay on sale by direct link but are left out of Discover and search
   const upcoming: Prisma.EventWhereInput = { status: "PUBLISHED", endsAt: { gt: now }, mutedAt: null };
 
-  // Pills, topics and the city picker come from what actually has upcoming events
+  // The category pills are the fixed list (plus "Other" when needed); topics and the
+  // city picker come from what actually has upcoming events
   const [categoryRows, cityRows] = await Promise.all([
     prisma.event.findMany({ where: upcoming, distinct: ["category"], orderBy: { category: "asc" }, select: { category: true } }),
     prisma.event.findMany({ where: upcoming, distinct: ["city"], orderBy: { city: "asc" }, select: { city: true } }),
@@ -74,7 +77,7 @@ async function Discover({ searchParams }: { searchParams: Promise<Record<string,
   const shared = {
     cityLabel: CITY_LABEL,
     filters,
-    categories: categoryPills(allCategories),
+    categories: discoverCategoryPills(allCategories),
     cities: [...new Set(cityRows.map((c) => c.city.trim()).filter(Boolean))],
   };
 

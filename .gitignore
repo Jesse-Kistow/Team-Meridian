@@ -42,3 +42,5 @@ yarn-error.log*
 next-env.d.ts
 
 /generated/prisma
+# event covers saved by the local-development upload fallback
+/public/uploads/
