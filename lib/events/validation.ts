@@ -1,6 +1,8 @@
 // Server-side checks for the Create Event payload. The form validates too, but a
 // server action can be called with anything, so we check again here.
 // Pure (no Prisma, no Next) so it can be unit tested.
+import { standardCategory } from "./categories";
+import { isLocalUploadPath } from "../uploads/event-image";
 
 export type EventInput = {
   title: string;
@@ -49,12 +51,17 @@ export function parseEventInput(raw: unknown, { requireTiers }: { requireTiers: 
 
   const title = requiredText(input, "title", "Event name", errors);
   const description = requiredText(input, "description", "Description", errors);
-  const category = requiredText(input, "category", "Category", errors);
+  const typedCategory = requiredText(input, "category", "Category", errors);
+  // A custom category that matches a listed one is saved with the list's spelling,
+  // so "food & drink" still shows under the Food & Drink pill on Discover
+  const category = standardCategory(typedCategory) ?? typedCategory;
   const venue = requiredText(input, "venue", "Venue", errors);
   const city = requiredText(input, "city", "City", errors);
 
   let imageUrl: string | null = text(input.imageUrl) || null;
-  if (imageUrl) {
+  // Uploaded covers are https links to Vercel Blob, or /uploads/... paths in local development.
+  // Older events may still hold any http(s) image link, so those stay valid.
+  if (imageUrl && !isLocalUploadPath(imageUrl)) {
     let valid = false;
     try {
       const u = new URL(imageUrl);
@@ -63,7 +70,7 @@ export function parseEventInput(raw: unknown, { requireTiers }: { requireTiers: 
       valid = false;
     }
     if (!valid) {
-      errors.push("Image URL must be a valid http(s) link.");
+      errors.push("The cover image link is invalid. Upload the image again.");
       imageUrl = null;
     }
   }

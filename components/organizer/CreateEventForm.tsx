@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ImageIcon, PencilIcon, TrophyIcon, XIcon } from "./OrganizerIcons";
+import { ChevronDownIcon, ImageIcon, TrophyIcon, XIcon } from "./OrganizerIcons";
+import CoverImageUpload from "./CoverImageUpload";
 import { formatMoney } from "./format";
 import type { EventFormValues, EventPayload, TierInput } from "./types";
+import { EVENT_CATEGORIES, OTHER_CATEGORY, categoryChoice, categoryFromChoice } from "@/lib/events/categories";
 
 type Props = {
   /** Pre-fill when editing an existing event. Leave out for a blank form. */
@@ -73,7 +75,7 @@ export function buildPayload(v: EventFormValues): { payload?: EventPayload; erro
   const errors: string[] = [];
   if (!v.title.trim()) errors.push("Event name is required.");
   if (!v.description.trim()) errors.push("Add a short description.");
-  if (!v.category.trim()) errors.push("Pick or type a category.");
+  if (!v.category.trim()) errors.push("Pick a category, or choose Other and type your own.");
   if (!v.venue.trim()) errors.push("Venue is required.");
   if (!v.city.trim()) errors.push("City is required.");
   if (!v.date || !v.startTime || !v.endTime) errors.push("Date, start time and end time are required.");
@@ -133,10 +135,16 @@ export default function CreateEventForm({
     tiers: initialValues?.tiers?.length ? initialValues.tiers : [newTier()],
   }));
   const [errors, setErrors] = useState<string[]>([]);
-  const [editingCover, setEditingCover] = useState(false);
+  // The dropdown choice and the "Other" text; values.category holds what gets saved
+  const [category, setCategory] = useState(() => categoryChoice(values.category));
+  const [uploadingCover, setUploadingCover] = useState(false);
 
   const set = <K extends keyof EventFormValues>(key: K, value: EventFormValues[K]) =>
     setValues((v) => ({ ...v, [key]: value }));
+  const changeCategory = (next: { choice: string; other: string }) => {
+    setCategory(next);
+    set("category", categoryFromChoice(next.choice, next.other));
+  };
   const setTier = (key: string, patch: Partial<TierInput>) =>
     setValues((v) => ({ ...v, tiers: v.tiers.map((t) => (t.key === key ? { ...t, ...patch } : t)) }));
 
@@ -177,7 +185,7 @@ export default function CreateEventForm({
           <span className="rounded-full bg-[#EEE7FF] px-3 py-[7px] text-[11px] font-bold text-[#713EFF]">{statusLabel}</span>
           <button
             type="button"
-            disabled={pending}
+            disabled={pending || uploadingCover}
             onClick={() => void submit(onSaveDraft)}
             className="h-[50px] rounded-xl bg-[#EEE7FF] px-5 text-sm font-bold text-[#713EFF] hover:bg-[#E2D6FF] disabled:opacity-60"
           >
@@ -193,10 +201,10 @@ export default function CreateEventForm({
           ) : null}
           <button
             type="submit"
-            disabled={pending}
+            disabled={pending || uploadingCover}
             className="h-[50px] rounded-xl bg-[#713EFF] px-5 text-sm font-bold text-white hover:bg-[#5F2FE6] disabled:opacity-60"
           >
-            {pending ? "Saving…" : "Publish event ↗"}
+            {pending ? "Saving…" : uploadingCover ? "Uploading image…" : "Publish event ↗"}
           </button>
         </div>
       </div>
@@ -231,7 +239,37 @@ export default function CreateEventForm({
               />
             </Field>
             <Field label="Category" htmlFor="category">
-              <input id="category" className={inputCls} value={values.category} onChange={(e) => set("category", e.target.value)} placeholder="Music, Technology, Food & Drink…" />
+              <div className="relative">
+                <select
+                  id="category"
+                  className={`${inputCls} appearance-none pr-10 ${category.choice ? "" : "text-[#79747F]"}`}
+                  value={category.choice}
+                  onChange={(e) => changeCategory({ ...category, choice: e.target.value })}
+                >
+                  <option value="" disabled>
+                    Choose a category
+                  </option>
+                  {EVENT_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                  <option value={OTHER_CATEGORY}>Other…</option>
+                </select>
+                <ChevronDownIcon width={16} height={16} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#79747F]" />
+              </div>
+              {category.choice === OTHER_CATEGORY && (
+                <input
+                  id="categoryOther"
+                  aria-label="Your category"
+                  className={inputCls}
+                  value={category.other}
+                  maxLength={60}
+                  autoFocus
+                  onChange={(e) => changeCategory({ ...category, other: e.target.value })}
+                  placeholder="Type your category, e.g. Gaming"
+                />
+              )}
             </Field>
             <div className="grid gap-5 sm:grid-cols-3">
               <Field label="Date" htmlFor="date">
@@ -304,26 +342,7 @@ export default function CreateEventForm({
               <h2 className="text-[22px] font-extrabold text-[#211E29]">Event cover</h2>
               <ImageIcon className="text-[#713EFF]" />
             </div>
-            <div className="flex h-[250px] items-center justify-center overflow-hidden rounded-[20px] bg-[#EEE7FF] text-[#713EFF]">
-              {values.imageUrl.trim() ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={values.imageUrl} alt="Event cover preview" className="h-full w-full object-cover" />
-              ) : (
-                <ImageIcon width={40} height={40} />
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={() => setEditingCover((x) => !x)}
-              className="flex h-[50px] items-center justify-center gap-2 rounded-xl bg-[#EEE7FF] text-sm font-bold text-[#713EFF] hover:bg-[#E2D6FF]"
-            >
-              <PencilIcon width={16} height={16} /> Edit cover
-            </button>
-            {editingCover && (
-              <Field label="Image URL" htmlFor="imageUrl">
-                <input id="imageUrl" type="url" className={inputCls} value={values.imageUrl} onChange={(e) => set("imageUrl", e.target.value)} placeholder="https://…" />
-              </Field>
-            )}
+            <CoverImageUpload value={values.imageUrl.trim()} onChange={(url) => set("imageUrl", url)} onUploadingChange={setUploadingCover} />
             <p className="text-[13px] text-[#79747F]">
               {values.title || "Untitled event"}
               {values.date ? ` · ${values.date}` : ""}

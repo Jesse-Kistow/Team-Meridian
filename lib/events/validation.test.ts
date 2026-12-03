@@ -70,6 +70,20 @@ describe("parseEventInput", () => {
     expect(r.ok && r.data.imageUrl).toBe("https://example.com/a.jpg");
   });
 
+  it("accepts covers uploaded in local development, but no other paths", () => {
+    const local = "/uploads/event-covers/0b5c9e1a-1f2d-4c3b-9a8e-7f6d5c4b3a21.jpg";
+    const r = parseEventInput({ ...valid, imageUrl: local }, { requireTiers: true });
+    expect(r.ok && r.data.imageUrl).toBe(local);
+    expect(parseEventInput({ ...valid, imageUrl: "/etc/passwd" }, { requireTiers: true }).ok).toBe(false);
+  });
+
+  it("saves a typed category that's on the list with the list's spelling", () => {
+    const r = parseEventInput({ ...valid, category: "food & drink" }, { requireTiers: true });
+    expect(r.ok && r.data.category).toBe("Food & Drink");
+    const custom = parseEventInput({ ...valid, category: " Gaming " }, { requireTiers: true });
+    expect(custom.ok && custom.data.category).toBe("Gaming");
+  });
+
   it("rejects non-object input", () => {
     expect(parseEventInput(null, { requireTiers: false }).ok).toBe(false);
     expect(parseEventInput("x", { requireTiers: false }).ok).toBe(false);
