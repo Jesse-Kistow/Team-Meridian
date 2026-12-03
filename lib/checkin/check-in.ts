@@ -14,7 +14,7 @@ export type TicketRef = { code: string } | { ticketId: string };
 export async function getOwnedEvent(eventId: string, organizerId: string) {
   return prisma.event.findFirst({
     where: { id: eventId, organizerId },
-    select: { id: true, title: true, venue: true, imageUrl: true, startsAt: true, endsAt: true, status: true },
+    select: { id: true, title: true, venue: true, imageUrl: true, startsAt: true, endsAt: true, status: true, wentLiveAt: true },
   });
 }
 

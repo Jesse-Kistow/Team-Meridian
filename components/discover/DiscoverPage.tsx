@@ -87,7 +87,8 @@ function FilterBar({ filters, categories, cities, cityLabel, heading }: Shared &
             <SearchIcon width={18} height={18} />
           </button>
         </form>
-        <nav aria-label="Categories" className="flex flex-wrap gap-2.5">
+        {/* The full category list sits on its own row and scrolls sideways on small screens */}
+        <nav aria-label="Categories" className="flex w-full gap-2.5 overflow-x-auto pb-1 [scrollbar-width:thin]">
           <Link href={discoverHref(filters, { category: "", topic: "" })} className={pill(anyCategory)}>
             For you
           </Link>
