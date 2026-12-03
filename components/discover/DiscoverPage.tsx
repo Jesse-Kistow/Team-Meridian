@@ -1,139 +1,429 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { SearchIcon } from "../organizer/OrganizerIcons";
-import { formatMoney } from "../organizer/format";
+import { Cover, EventCard, FreeEventCard, PickCard, SpotlightCard } from "./EventCards";
 import type { CategoryPill, EventCardData, FeaturedEvent } from "./types";
+import {
+  PRICE_FILTERS,
+  TOPICS,
+  WHEN_FILTERS,
+  discoverHref,
+  topicLabel,
+  type DiscoverFilters,
+} from "@/lib/events/discover";
 
-type Props = {
+type Shared = {
   cityLabel: string; // "New York, NY"
-  rangeLabel?: string; // "This week"
-  /** Selected category key, or "" for "For you". */
-  activeCategory?: string;
-  searchValue?: string;
+  filters: DiscoverFilters;
   categories: CategoryPill[];
-  featured: FeaturedEvent | null;
-  picks: EventCardData[];
-  /** Where the search form and category pills point, e.g. "/events". Filters travel in the URL (?q=&category=). */
-  basePath?: string;
-  /** Where "See all" goes. */
-  seeAllHref?: string;
+  cities: string[];
 };
 
-const fromPrice = (c: number | null) => (c == null ? "Tickets coming soon" : c === 0 ? "Free" : `From ${formatMoney(c)}`);
+type HomeProps = Shared & {
+  mode: "home";
+  featured: FeaturedEvent | null;
+  picks: EventCardData[];
+  more: EventCardData[];
+  free: EventCardData[];
+  guideImages: { nightlife: string | null; workshops: string | null };
+};
 
-function Cover({ url, className }: { url: string | null; className: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return url ? <img src={url} alt="" className={`${className} object-cover`} /> : <div className={`${className} bg-gradient-to-br from-[#EEE7FF] to-[#B598FF]`} />;
+type ResultsProps = Shared & { mode: "results"; results: EventCardData[] };
+
+const ALL_EVENTS = discoverHref({}, { view: "all" });
+const THIS_WEEKEND = discoverHref({}, { when: "weekend" });
+const FREE_EVENTS = discoverHref({}, { price: "free" });
+
+const TILE_TINTS = ["bg-[#EAE0FF]", "bg-[#F9DED1]", "bg-[#F0E7C7]", "bg-[#DFE8DF]", "bg-[#DDE8EF]", "bg-[#E8DFF2]"];
+
+const linkCls = "shrink-0 text-sm font-bold text-[#713EFF] hover:underline";
+
+function SectionHeader({ title, sub, href, cta, level = 2 }: { title: string; sub?: string; href?: string; cta?: string; level?: 2 | 3 }) {
+  const H = level === 2 ? "h2" : "h3";
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <div className="flex flex-col gap-1.5">
+        <H className="text-2xl font-extrabold text-[#211E29] sm:text-[30px] sm:leading-[42px]">{title}</H>
+        {sub && <p className="text-[15px] text-[#79747F]">{sub}</p>}
+      </div>
+      {href && cta && (
+        <Link href={href} className={linkCls}>
+          {cta}
+        </Link>
+      )}
+    </div>
+  );
 }
 
-export default function DiscoverPage({
-  cityLabel,
-  rangeLabel = "This week",
-  activeCategory = "",
-  searchValue = "",
-  categories,
-  featured,
-  picks,
-  basePath = "/events",
-  seeAllHref = "/events",
-}: Props) {
-  const pillHref = (key: string) => (key ? `${basePath}?category=${encodeURIComponent(key)}` : basePath);
+/** Search box, category pills, quick filters and the "More filters" panel. Shared by both modes. */
+function FilterBar({ filters, categories, cities, cityLabel, heading }: Shared & { heading: ReactNode }) {
   const pill = (active: boolean) =>
-    `flex h-[42px] items-center whitespace-nowrap rounded-full px-[18px] text-[13px] font-bold ${active ? "bg-[#713EFF] text-white" : "border border-[#E5E1E8] bg-white text-[#211E29] hover:bg-[#F7F5F1]"}`;
+    `flex h-[42px] items-center whitespace-nowrap rounded-full px-[18px] text-[13px] font-bold transition-colors ${active ? "bg-[#713EFF] text-white" : "border border-[#E5E1E8] bg-white text-[#211E29] hover:border-[#713EFF]"}`;
+  const quick = (active: boolean) =>
+    `flex items-center whitespace-nowrap rounded-xl px-5 py-[13px] text-sm font-bold transition-colors ${active ? "bg-[#211534] text-white" : "border border-[#E5E1E8] bg-white text-[#211E29] hover:border-[#713EFF]"}`;
+  const anyCategory = !filters.category && !filters.topic;
+  // Clicking an active quick filter turns it off; the others stay
+  const toggle = (changes: Partial<DiscoverFilters>, active: boolean) =>
+    discoverHref(filters, active ? Object.fromEntries(Object.keys(changes).map((k) => [k, ""])) : changes);
+  const moreActive = Boolean(filters.city || filters.when === "week");
+  const selectCls = "h-11 rounded-xl border border-[#E5E1E8] bg-white px-3 text-sm text-[#211E29] focus:border-[#713EFF] focus:outline-none";
 
   return (
-    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-7 px-4 py-8 sm:px-8 lg:px-16">
-      <div className="flex flex-wrap items-center justify-between gap-6">
-        <div className="flex flex-col gap-2.5">
-          <p className="text-[11px] font-extrabold tracking-wide text-[#713EFF]">DISCOVER / {cityLabel.split(",")[0].toUpperCase()}</p>
-          <h1 className="text-3xl font-extrabold text-[#211E29] sm:text-4xl">Find your next thing.</h1>
-        </div>
-        <p className="flex items-center gap-2.5 text-sm font-bold text-[#211E29]">
-          {cityLabel} <span className="text-[13px] font-normal text-[#79747F]">· {rangeLabel}</span>
-        </p>
+    <section id="browse" aria-label="Search and filters" className="flex scroll-mt-6 flex-col gap-[18px]">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        {heading}
+        <Link href={discoverHref({}, { when: "week", city: filters.city })} className={linkCls}>
+          {filters.city || cityLabel}  ·  This week
+        </Link>
       </div>
 
       <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
-        <form action={basePath} method="get" role="search" className="flex h-[54px] w-full items-center gap-3 rounded-xl border border-[#E5E1E8] bg-white px-[18px] focus-within:border-[#713EFF] focus-within:ring-2 focus-within:ring-[#713EFF]/20 lg:max-w-[650px] lg:flex-1">
+        <form action="/events" method="get" role="search" className="flex h-[54px] w-full items-center gap-3 rounded-xl border border-[#E5E1E8] bg-white px-[18px] focus-within:border-[#713EFF] focus-within:ring-2 focus-within:ring-[#713EFF]/20 lg:max-w-[650px] lg:flex-1">
           <SearchIcon className="shrink-0 text-[#79747F]" />
-          <input name="q" defaultValue={searchValue} placeholder="Artists, events, or a little adventure" aria-label="Search events" className="flex-1 bg-transparent text-sm text-[#211E29] outline-none placeholder:text-[#79747F]" />
-          {activeCategory && <input type="hidden" name="category" value={activeCategory} />}
-          <button type="submit" aria-label="Search" className="text-[#713EFF]">
+          <input name="q" defaultValue={filters.q} placeholder="Artists, events, or a little adventure" aria-label="Search events" className="min-w-0 flex-1 bg-transparent text-sm text-[#211E29] outline-none placeholder:text-[#79747F]" />
+          {/* Keep the other filters when searching */}
+          {(["category", "topic", "when", "price", "city"] as const).map((k) => filters[k] && <input key={k} type="hidden" name={k} value={filters[k]} />)}
+          <button type="submit" aria-label="Search" className="text-[#713EFF] hover:text-[#5F2FE6]">
             <SearchIcon width={18} height={18} />
           </button>
         </form>
         <nav aria-label="Categories" className="flex flex-wrap gap-2.5">
-          <Link href={pillHref("")} className={pill(activeCategory === "")}>For you</Link>
+          <Link href={discoverHref(filters, { category: "", topic: "" })} className={pill(anyCategory)}>
+            For you
+          </Link>
           {categories.map((c) => (
-            <Link key={c.key} href={pillHref(c.key)} className={pill(activeCategory === c.key)}>
+            <Link key={c.key} href={discoverHref(filters, { category: c.key, topic: "" })} className={pill(filters.category === c.key)}>
               {c.label}
             </Link>
           ))}
+          {filters.topic && (
+            <Link href={discoverHref(filters, { topic: "" })} className={pill(true)} aria-label={`Remove ${topicLabel(filters.topic)} filter`}>
+              {topicLabel(filters.topic)}  ×
+            </Link>
+          )}
         </nav>
       </div>
 
-      {!featured && picks.length === 0 ? (
-        <p className="rounded-2xl border border-[#E5E1E8] bg-white px-6 py-14 text-center text-sm text-[#79747F]">
-          {searchValue || activeCategory ? (
-            <>
-              No events match that search.{" "}
-              <Link href={seeAllHref} className="font-bold text-[#713EFF] hover:underline">See all events</Link>
-            </>
-          ) : (
-            "No upcoming events yet. Published events show up here."
-          )}
-        </p>
-      ) : (
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-          {featured && (
-            <Link href={`/events/${featured.id}`} className="group relative flex min-h-[460px] flex-col justify-between overflow-hidden rounded-3xl bg-[#251A3D] p-6 text-white sm:p-[34px] lg:min-h-[590px]">
-              {featured.imageUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={featured.imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
-              )}
-              <div className="absolute inset-0 bg-gradient-to-b from-[#160C2B]/0 to-[#160C2B]/95" />
-              <div className="relative flex items-start justify-between">
-                {featured.tag ? <span className="rounded-full bg-[#EEE7FF] px-3 py-[7px] text-[11px] font-bold text-[#713EFF]">{featured.tag}</span> : <span />}
-              </div>
-              <div className="relative flex flex-col gap-3.5">
-                <p className="text-xs font-bold uppercase">
-                  {featured.dateLabel} · {featured.locationLabel}
-                </p>
-                <p className="text-4xl font-black uppercase leading-none sm:text-6xl">{featured.title}</p>
-                {featured.tagline && <p className="text-lg">{featured.tagline}</p>}
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <p className="text-xl font-bold">{fromPrice(featured.fromPriceCents)}</p>
-                  <span className="flex h-[50px] items-center rounded-xl bg-[#713EFF] px-7 text-sm font-bold group-hover:bg-[#5F2FE6]">Explore event →</span>
-                </div>
-              </div>
+      <div className="flex flex-wrap items-start gap-2.5">
+        {WHEN_FILTERS.filter((w) => w.key !== "week").map((w) => {
+          const active = filters.when === w.key;
+          return (
+            <Link key={w.key} href={toggle({ when: w.key }, active)} className={quick(active)} aria-pressed={active}>
+              {w.label}
             </Link>
-          )}
+          );
+        })}
+        {PRICE_FILTERS.map((p) => {
+          const active = filters.price === p.key;
+          return (
+            <Link key={p.key} href={toggle({ price: p.key }, active)} className={quick(active)} aria-pressed={active}>
+              {p.label}
+            </Link>
+          );
+        })}
+        <details className="group w-full sm:w-auto" open={moreActive || undefined}>
+          <summary className={`${quick(moreActive)} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
+            More filters <span className="ml-1.5 group-open:hidden">+</span>
+            <span className="ml-1.5 hidden group-open:inline">−</span>
+          </summary>
+          <form action="/events" method="get" className="mt-3 flex flex-wrap items-end gap-3 rounded-2xl border border-[#E5E1E8] bg-white p-4 sm:w-max">
+            {filters.q && <input type="hidden" name="q" value={filters.q} />}
+            {filters.topic && <input type="hidden" name="topic" value={filters.topic} />}
+            <label className="flex flex-col gap-1 text-xs font-bold text-[#79747F]">
+              When
+              <select name="when" defaultValue={filters.when} className={selectCls}>
+                <option value="">Any time</option>
+                {WHEN_FILTERS.map((w) => (
+                  <option key={w.key} value={w.key}>
+                    {w.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1 text-xs font-bold text-[#79747F]">
+              Price
+              <select name="price" defaultValue={filters.price} className={selectCls}>
+                <option value="">Any price</option>
+                {PRICE_FILTERS.map((p) => (
+                  <option key={p.key} value={p.key}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1 text-xs font-bold text-[#79747F]">
+              City
+              <select name="city" defaultValue={filters.city} className={selectCls}>
+                <option value="">Any city</option>
+                {cities.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-col gap-1 text-xs font-bold text-[#79747F]">
+              Category
+              <select name="category" defaultValue={filters.category} className={selectCls}>
+                <option value="">Any category</option>
+                {categories.map((c) => (
+                  <option key={c.key} value={c.key}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="submit" className="h-11 rounded-xl bg-[#713EFF] px-5 text-sm font-bold text-white hover:bg-[#5F2FE6]">
+              Apply
+            </button>
+          </form>
+        </details>
+      </div>
+    </section>
+  );
+}
 
-          <div className="flex flex-col gap-[18px]">
-            <div className="flex items-start justify-between">
-              <h2 className="text-[23px] font-extrabold text-[#211E29]">Worth going out for</h2>
-              {/* Unfiltered, every upcoming event is already listed, so See all only shows while a search or category is on */}
-              {(searchValue || activeCategory) && (
-                <Link href={seeAllHref} className="text-[13px] font-bold text-[#713EFF] hover:underline">See all ↗</Link>
+function Hero({ featured }: { featured: FeaturedEvent | null }) {
+  return (
+    <section className="grid overflow-hidden rounded-[28px] bg-[#211534] lg:min-h-[520px] lg:grid-cols-2">
+      <div className="flex flex-col justify-between gap-10 px-6 py-10 sm:px-12 sm:py-11">
+        <div className="flex flex-col gap-[18px]">
+          <p className="text-[11px] font-bold tracking-wide text-[#C9B5FF]">GOOD PLANS START HERE  /  NEW YORK</p>
+          <h1 className="text-5xl font-extrabold leading-[1.03] text-white sm:text-[64px]">
+            Find your
+            <br />
+            next thing.
+          </h1>
+          <p className="max-w-md text-[17px] leading-snug text-[#E0D8EA]">
+            Big nights. Small discoveries. A city full of stories. Make one of them yours.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-4">
+          <Link href={THIS_WEEKEND} className="rounded-xl bg-[#713EFF] px-5 py-[13px] text-sm font-bold text-white hover:bg-[#5F2FE6]">
+            Explore this weekend  ↗
+          </Link>
+          <a href="#browse" className="rounded-xl bg-[#38294A] px-5 py-[13px] text-sm font-bold text-white hover:bg-[#4A3860]">
+            Just browsing  ↓
+          </a>
+        </div>
+        <p className="text-[10px] font-bold tracking-wide text-[#C9B5FF]">YOUR CITY. YOUR PEOPLE. YOUR NEXT GREAT STORY.</p>
+      </div>
+      <div className="relative flex min-h-[280px] items-end p-6 sm:p-[30px]">
+        {featured?.imageUrl ? (
+          <Cover url={featured.imageUrl} className="absolute inset-0 h-full w-full" />
+        ) : (
+          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,#8F67FF_0%,#4B2A99_40%,#211534_80%)]" />
+        )}
+        <Link
+          href={discoverHref({}, { topic: "nightlife" })}
+          className="relative flex flex-col gap-1.5 rounded-2xl bg-[#211534] px-5 py-4 text-white transition-colors hover:bg-[#2E1E48]"
+        >
+          <span className="text-[11px] font-bold text-[#C9B5FF]">THE CITY, AFTER FIVE</span>
+          <span className="text-xl font-bold">Good company. Better views.  ↗</span>
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function TopicTiles() {
+  return (
+    <section id="interests" className="flex scroll-mt-6 flex-col gap-6">
+      <h2 className="text-[28px] font-extrabold text-[#211E29]">Follow your curiosity.</h2>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        {TOPICS.map((t, i) => (
+          <Link
+            key={t.key}
+            href={discoverHref({}, { topic: t.key })}
+            className={`group flex flex-col gap-3.5 rounded-2xl px-[18px] py-[22px] transition-transform hover:-translate-y-0.5 ${TILE_TINTS[i % TILE_TINTS.length]}`}
+          >
+            <span className="flex justify-between text-[11px] font-bold text-[#713EFF]">
+              {String(i + 1).padStart(2, "0")}
+              <span aria-hidden>↗</span>
+            </span>
+            <span className="text-lg font-bold text-[#211E29]">{t.label}</span>
+            <span className="text-xs text-[#211E29]">{t.blurb}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function GuideCard({ dark, eyebrow, title, body, cta, href, image }: { dark?: boolean; eyebrow: string; title: string; body: string; cta: string; href: string; image: string | null }) {
+  const text = dark ? "text-white" : "text-[#211E29]";
+  return (
+    <Link href={href} className={`group flex min-h-[320px] overflow-hidden rounded-[22px] ${dark ? "bg-[#261A3D]" : "bg-[#E9E0F6]"}`}>
+      <div className={`flex flex-1 flex-col justify-between gap-6 p-7 ${text}`}>
+        <div className="flex flex-col gap-3">
+          <p className="text-[10px] font-bold tracking-wide">{eyebrow}</p>
+          <p className="text-[28px] font-extrabold leading-tight">{title}</p>
+          <p className="text-sm">{body}</p>
+        </div>
+        <span className="text-xs font-bold group-hover:underline">{cta}  ↗</span>
+      </div>
+      <Cover url={image} className="hidden w-[38%] max-w-[260px] shrink-0 sm:block" />
+    </Link>
+  );
+}
+
+function InterestsCta() {
+  return (
+    <section className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-[#EAE0FF] p-6 sm:p-10 lg:flex-row lg:items-center">
+      <div className="flex max-w-[750px] flex-col gap-3">
+        <p className="text-[11px] font-bold tracking-wide text-[#713EFF]">A LITTLE MORE YOU</p>
+        <h2 className="text-3xl font-extrabold text-[#211E29] sm:text-[34px]">Good taste deserves great plans.</h2>
+        <p className="text-[15px] text-[#211E29]">Pick what you love. Save what catches your eye. Find more of your kind of thing.</p>
+      </div>
+      <div className="flex flex-col gap-3">
+        <a href="#interests" className="rounded-xl bg-[#713EFF] px-[22px] py-[15px] text-sm font-bold text-white hover:bg-[#5F2FE6]">
+          Choose your interests  ↗
+        </a>
+        <p className="text-[11px] text-[#79747F]">Music  ·  Culture  ·  Food  ·  And more</p>
+      </div>
+    </section>
+  );
+}
+
+function Home({ featured, picks, more, free, guideImages, ...shared }: HomeProps) {
+  const noEvents = !featured;
+  return (
+    <>
+      <Hero featured={featured} />
+      <FilterBar {...shared} heading={<h2 className="text-[26px] font-extrabold text-[#211E29]">What are you in the mood for?</h2>} />
+      <TopicTiles />
+
+      {noEvents ? (
+        <p className="rounded-2xl border border-[#E5E1E8] bg-white px-6 py-14 text-center text-sm text-[#79747F]">No upcoming events yet. Published events show up here.</p>
+      ) : (
+        <>
+          <section className="flex flex-col gap-6">
+            <SectionHeader title="In the spotlight" sub="One unforgettable night. A few unexpected discoveries." href={ALL_EVENTS} cta="See all events  ↗" />
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+              <SpotlightCard event={featured} />
+              {picks.length > 0 && (
+                <div className="flex flex-col gap-[18px]">
+                  <div className="flex items-start justify-between">
+                    <h3 className="text-[23px] font-extrabold text-[#211E29]">Worth going out for</h3>
+                    <Link href={ALL_EVENTS} className="text-[13px] font-bold text-[#713EFF] hover:underline">
+                      See all ↗
+                    </Link>
+                  </div>
+                  {picks.map((e) => (
+                    <PickCard key={e.id} event={e} />
+                  ))}
+                </div>
               )}
             </div>
-            {picks.map((e) => (
-              <Link key={e.id} href={`/events/${e.id}`} className="group overflow-hidden rounded-[20px] border border-[#E5E1E8] bg-white hover:shadow-md">
-                <Cover url={e.imageUrl} className="h-48 w-full" />
-                <div className="flex flex-col gap-2 p-[22px]">
-                  <p className="text-[11px] font-extrabold uppercase text-[#713EFF]">{e.dateLabel}</p>
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="text-[21px] font-extrabold text-[#211E29]">{e.title}</p>
-                    <span aria-hidden className="text-[#211E29] group-hover:text-[#713EFF]">↗</span>
-                  </div>
-                  <p className="text-[13px] text-[#79747F]">
-                    {e.locationLabel} · {fromPrice(e.fromPriceCents)}
-                  </p>
-                </div>
-              </Link>
+          </section>
+
+          {more.length > 0 && (
+            <section className="flex flex-col gap-6">
+              <SectionHeader title="Your next “you had to be there.”" sub="A few more reasons to close your laptop and head out." href={ALL_EVENTS} cta="Browse all events  ↗" />
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {more.map((e) => (
+                  <EventCard key={e.id} event={e} />
+                ))}
+              </div>
+            </section>
+          )}
+        </>
+      )}
+
+      <section className="flex flex-col gap-6">
+        <SectionHeader title="A weekend, well spent." sub="Less planning. More living. Start with a little inspiration." href={THIS_WEEKEND} cta="Plan your weekend  ↗" />
+        <div className="grid gap-6 lg:grid-cols-2">
+          <GuideCard
+            dark
+            eyebrow="AFTER DARK"
+            title="For the night owls."
+            body="Intimate jazz bars, late sets, and nights worth staying up for."
+            cta="Find your after-hours"
+            href={discoverHref({}, { topic: "nightlife" })}
+            image={guideImages.nightlife}
+          />
+          <GuideCard
+            eyebrow="SLOW SATURDAYS"
+            title="Make room to make."
+            body="Hands in clay. Coffee with friends. A slower kind of Saturday."
+            cta="Find your creative side"
+            href={discoverHref({}, { topic: "workshops" })}
+            image={guideImages.workshops}
+          />
+        </div>
+      </section>
+
+      {free.length > 0 && (
+        <section className="flex flex-col gap-6">
+          <SectionHeader title="Great plans. Zero spend." sub="The best part of your weekend doesn’t have to cost a thing." href={FREE_EVENTS} cta="More free events  ↗" />
+          <div className="grid gap-5 md:grid-cols-3">
+            {free.map((e, i) => (
+              <FreeEventCard key={e.id} event={e} index={i} />
             ))}
           </div>
+        </section>
+      )}
+
+      <InterestsCta />
+    </>
+  );
+}
+
+function Results({ results, ...shared }: ResultsProps) {
+  const { filters } = shared;
+  const active = [
+    filters.q && `“${filters.q}”`,
+    shared.categories.find((c) => c.key === filters.category)?.label ?? (filters.category || ""),
+    topicLabel(filters.topic),
+    WHEN_FILTERS.find((w) => w.key === filters.when)?.label,
+    PRICE_FILTERS.find((p) => p.key === filters.price)?.label,
+    filters.city,
+  ].filter(Boolean);
+  const count = `${results.length}${results.length === 50 ? "+" : ""} ${results.length === 1 ? "event" : "events"}`;
+
+  return (
+    <>
+      <FilterBar
+        {...shared}
+        heading={
+          <div className="flex flex-col gap-1.5">
+            <p className="text-[11px] font-extrabold tracking-wide text-[#713EFF]">
+              <Link href="/events" className="hover:underline">DISCOVER</Link>  /  {active.length ? "RESULTS" : "ALL EVENTS"}
+            </p>
+            <h1 className="text-3xl font-extrabold text-[#211E29] sm:text-4xl">{active.length ? active.join(" · ") : "Every upcoming event"}</h1>
+          </div>
+        }
+      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-[#79747F]">{count}</p>
+        {active.length > 0 && (
+          <Link href="/events" className={linkCls}>
+            Clear filters
+          </Link>
+        )}
+      </div>
+      {results.length === 0 ? (
+        <p className="rounded-2xl border border-[#E5E1E8] bg-white px-6 py-14 text-center text-sm text-[#79747F]">
+          Nothing matches those filters yet.{" "}
+          <Link href={ALL_EVENTS} className="font-bold text-[#713EFF] hover:underline">
+            See all events
+          </Link>
+        </p>
+      ) : (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {results.map((e) => (
+            <EventCard key={e.id} event={e} />
+          ))}
         </div>
       )}
+    </>
+  );
+}
+
+export default function DiscoverPage(props: HomeProps | ResultsProps) {
+  return (
+    <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-12 px-4 pb-16 pt-6 sm:px-8 lg:gap-16 lg:px-16">
+      {props.mode === "home" ? <Home {...props} /> : <Results {...props} />}
     </div>
   );
 }

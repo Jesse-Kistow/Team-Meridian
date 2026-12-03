@@ -5,6 +5,9 @@ export type EventCardData = {
   locationLabel: string; // e.g. "Chelsea"
   fromPriceCents: number | null; // lowest tier price; null = no tiers yet
   imageUrl: string | null;
+  category?: string; // as the organizer typed it, e.g. "Food & drink"
+  /** Calendar-style parts for the free-event cards. */
+  dateBlock?: { day: string; weekday: string; month: string; timeRange: string };
 };
 
 export type FeaturedEvent = EventCardData & {

@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { cardDateLabel, categoryPills, firstParam, fromPriceCents, toEventCard } from "./discover";
+import {
+  cardDateLabel,
+  categoriesForTopic,
+  categoryInTopic,
+  categoryPills,
+  dateBlock,
+  discoverHref,
+  firstParam,
+  fromPriceCents,
+  isFiltered,
+  parseDiscoverFilters,
+  toEventCard,
+  whenRange,
+  zonedMidnight,
+} from "./discover";
 
 describe("cardDateLabel", () => {
   it("formats in the display time zone, minutes only when needed", () => {
@@ -48,5 +62,92 @@ describe("firstParam", () => {
     expect(firstParam(undefined)).toBe("");
     expect(firstParam(["a", "b"])).toBe("a");
     expect(firstParam(" x ".repeat(100), 5)).toBe("x  x");
+  });
+});
+
+describe("toEventCard extras", () => {
+  it("adds the category and a date block when given", () => {
+    const card = toEventCard({
+      id: "e2",
+      title: "Gallery Walk",
+      venue: "Chelsea",
+      city: "New York",
+      category: " Art & Culture ",
+      imageUrl: null,
+      startsAt: new Date("2026-10-23T22:00:00Z"),
+      endsAt: new Date("2026-10-24T01:00:00Z"),
+      tiers: [{ priceCents: 0 }],
+    });
+    expect(card.category).toBe("Art & Culture");
+    expect(card.dateBlock).toEqual({ day: "23", weekday: "FRI", month: "OCT", timeRange: "6 – 9 PM" });
+  });
+});
+
+describe("dateBlock", () => {
+  it("keeps both AM/PM markers when they differ, and minutes when needed", () => {
+    expect(dateBlock(new Date("2026-10-25T15:00:00Z"), new Date("2026-10-25T18:30:00Z")).timeRange).toBe("11 AM – 2:30 PM");
+  });
+  it("shows only the start time for multi-day events", () => {
+    expect(dateBlock(new Date("2026-10-25T15:00:00Z"), new Date("2026-10-27T18:00:00Z")).timeRange).toBe("11 AM");
+  });
+});
+
+describe("topics", () => {
+  it("matches whole words in free-text categories", () => {
+    expect(categoryInTopic("Art & Culture", "art-culture")).toBe(true);
+    expect(categoryInTopic("Arts", "art-culture")).toBe(true);
+    expect(categoryInTopic("Party", "art-culture")).toBe(false);
+    expect(categoryInTopic("Food & Drink", "food-drink")).toBe(true);
+    expect(categoryInTopic("Sports", "outdoors")).toBe(true);
+  });
+  it("lists the stored categories a topic covers", () => {
+    expect(categoriesForTopic(["Music", "Jazz night", "Technology"], "music")).toEqual(["Music", "Jazz night"]);
+  });
+});
+
+describe("zonedMidnight / whenRange", () => {
+  it("finds midnight in New York across DST", () => {
+    expect(zonedMidnight(2026, 7, 1).toISOString()).toBe("2026-07-01T04:00:00.000Z");
+    expect(zonedMidnight(2026, 12, 1).toISOString()).toBe("2026-12-01T05:00:00.000Z");
+    expect(zonedMidnight(2026, 11, 1).toISOString()).toBe("2026-11-01T04:00:00.000Z"); // DST ends that morning
+  });
+  it("tonight runs from now to midnight", () => {
+    const now = new Date("2026-12-03T16:00:00Z"); // Thu 11 AM in New York
+    expect(whenRange("tonight", now)).toEqual({ from: now, to: new Date("2026-12-04T05:00:00Z") });
+  });
+  it("this weekend is the coming Friday to Sunday night", () => {
+    const thu = new Date("2026-12-03T16:00:00Z");
+    expect(whenRange("weekend", thu)).toEqual({ from: new Date("2026-12-04T05:00:00Z"), to: new Date("2026-12-07T05:00:00Z") });
+  });
+  it("on a Saturday the weekend starts now", () => {
+    const sat = new Date("2026-12-05T20:00:00Z");
+    expect(whenRange("weekend", sat)).toEqual({ from: sat, to: new Date("2026-12-07T05:00:00Z") });
+  });
+  it("late Sunday night in New York still counts as the weekend", () => {
+    const sunNight = new Date("2026-12-07T03:00:00Z"); // Sun 10 PM in New York, already Monday in UTC
+    expect(whenRange("weekend", sunNight)).toEqual({ from: sunNight, to: new Date("2026-12-07T05:00:00Z") });
+  });
+  it("next 7 days, and no filter", () => {
+    const now = new Date("2026-12-03T16:00:00Z");
+    expect(whenRange("week", now)?.to).toEqual(new Date("2026-12-10T05:00:00Z"));
+    expect(whenRange("", now)).toBeNull();
+  });
+});
+
+describe("parseDiscoverFilters / discoverHref", () => {
+  it("drops unknown values", () => {
+    const f = parseDiscoverFilters({ q: " jazz ", topic: "bogus", when: "weekend", price: "cheap", category: "Music", view: "all" });
+    expect(f).toEqual({ q: "jazz", category: "music", topic: "", when: "weekend", price: "", city: "", view: "all" });
+    expect(isFiltered(f)).toBe(true);
+    expect(isFiltered(parseDiscoverFilters({}))).toBe(false);
+  });
+  it("builds links that keep the other filters", () => {
+    expect(discoverHref({ q: "jazz", when: "tonight" }, { price: "free" })).toBe("/events?q=jazz&when=tonight&price=free");
+    expect(discoverHref({ q: "jazz", when: "tonight" }, { when: "" })).toBe("/events?q=jazz");
+    expect(discoverHref({}, { topic: "art-culture" })).toBe("/events?topic=art-culture");
+    expect(discoverHref({}, { view: "all" })).toBe("/events?view=all");
+    expect(discoverHref({ view: "all" }, { price: "free" })).toBe("/events?price=free");
+    expect(discoverHref({ city: "New York" }, { category: "food & drink" })).toBe("/events?category=food+%26+drink&city=New+York");
+    expect(discoverHref({})).toBe("/events");
   });
 });
