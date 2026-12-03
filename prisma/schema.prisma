@@ -74,6 +74,7 @@ model Event {
   pinnedAt    DateTime? // organizer pinned it to the top of their list
   mutedAt     DateTime? // hidden from Discover and search; the link and tickets still work
   deletedAt   DateTime? // organizer deleted it; kept (as CANCELLED) only because orders point at it
+  wentLiveAt  DateTime? // organizer pressed "Go live now"; the event counts as live from then until endsAt
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 

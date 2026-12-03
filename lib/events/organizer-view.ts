@@ -23,8 +23,25 @@ export function dayKey(d: Date, timeZone = DISPLAY_TIME_ZONE): string {
   return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone }).format(d);
 }
 
-export function isLive(event: { status: EventStatus; startsAt: Date; endsAt: Date }, now: Date): boolean {
-  return event.status === "PUBLISHED" && event.startsAt <= now && now < event.endsAt;
+export type LiveFields = { status: EventStatus; startsAt: Date; endsAt: Date; wentLiveAt?: Date | null };
+
+/**
+ * An event is live while it's published and happening: from its start time (or from
+ * when the organizer pressed "Go live now", if that was earlier) until its end time.
+ */
+export function isLive(event: LiveFields, now: Date): boolean {
+  if (event.status !== "PUBLISHED" || now >= event.endsAt) return false;
+  return event.startsAt <= now || (event.wentLiveAt != null && event.wentLiveAt <= now);
+}
+
+/** "Go live now" is offered for published events that haven't started or ended yet. */
+export function canGoLive(event: LiveFields, now: Date): boolean {
+  return event.status === "PUBLISHED" && now < event.endsAt && !isLive(event, now);
+}
+
+/** True when the event is live only because the organizer went live early, so it can be undone. */
+export function wentLiveEarly(event: LiveFields, now: Date): boolean {
+  return isLive(event, now) && event.startsAt > now;
 }
 
 type TierCounts = { quantity: number; quantitySold: number };
@@ -39,13 +56,15 @@ export type EventListRecord = {
   venue: string;
   city: string;
   startsAt: Date;
+  endsAt: Date;
   status: EventStatus;
+  wentLiveAt?: Date | null;
   pinnedAt?: Date | null;
   mutedAt?: Date | null;
   tiers: TierCounts[];
 };
 
-export function toOrganizerEventRow(e: EventListRecord, timeZone = DISPLAY_TIME_ZONE): OrganizerEventRow {
+export function toOrganizerEventRow(e: EventListRecord, now: Date, timeZone = DISPLAY_TIME_ZONE): OrganizerEventRow {
   const { sold, capacity } = tierTotals(e.tiers);
   return {
     id: e.id,
@@ -58,6 +77,9 @@ export function toOrganizerEventRow(e: EventListRecord, timeZone = DISPLAY_TIME_
     capacity,
     pinned: Boolean(e.pinnedAt),
     muted: Boolean(e.mutedAt),
+    live: isLive(e, now),
+    canGoLive: canGoLive(e, now),
+    wentLiveEarly: wentLiveEarly(e, now),
   };
 }
 
@@ -71,6 +93,7 @@ export type DashboardEventRecord = {
   startsAt: Date;
   endsAt: Date;
   status: EventStatus;
+  wentLiveAt?: Date | null;
   tiers: ({ id: string; name: string } & TierCounts)[];
 };
 

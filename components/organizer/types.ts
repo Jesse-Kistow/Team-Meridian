@@ -75,6 +75,9 @@ export type OrganizerEventRow = {
   capacity: number;
   pinned: boolean; // shown first in the list
   muted: boolean; // hidden from Discover and search
+  live: boolean; // happening now: red LIVE badge next to the name
+  canGoLive: boolean; // published and not started yet: the menu offers "Go live now"
+  wentLiveEarly: boolean; // live only because the organizer went live early: the menu offers "Undo go live"
 };
 
 // ---- Organizer events list: delete ----

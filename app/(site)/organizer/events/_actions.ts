@@ -1,6 +1,6 @@
 "use server";
 
-// Row actions on /organizer/events: pin, mute and delete. Every action checks that
+// Row actions on /organizer/events: pin, mute, go live and delete. Every action checks that
 // the signed-in organizer owns the event; another organizer's event looks missing.
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
@@ -17,7 +17,7 @@ function refresh(eventId: string) {
   revalidatePath(`/events/${eventId}`);
 }
 
-async function updateOwnEvent(eventId: unknown, data: { pinnedAt?: Date | null; mutedAt?: Date | null }): Promise<ActionResult> {
+async function updateOwnEvent(eventId: unknown, data: { pinnedAt?: Date | null; mutedAt?: Date | null; wentLiveAt?: Date | null }): Promise<ActionResult> {
   const organizer = await getCurrentOrganizer();
   if (!organizer) return { ok: false, error: "Only organizers can change events." };
   if (typeof eventId !== "string" || !eventId) return { ok: false, error: "Event not found." };
@@ -36,6 +36,34 @@ export async function setEventPinned(eventId: string, pinned: boolean) {
 /** Muted events are left out of Discover and search. Their page, checkout and tickets keep working. */
 export async function setEventMuted(eventId: string, muted: boolean) {
   return updateOwnEvent(eventId, { mutedAt: muted ? new Date() : null });
+}
+
+/**
+ * "Go live now": the organizer starts the event before its scheduled start. It stays
+ * live until its end time. Only published events that haven't ended can go live.
+ */
+export async function goLiveNow(eventId: string): Promise<ActionResult> {
+  const organizer = await getCurrentOrganizer();
+  if (!organizer) return { ok: false, error: "Only organizers can change events." };
+  if (typeof eventId !== "string" || !eventId) return { ok: false, error: "Event not found." };
+
+  const event = await prisma.event.findFirst({
+    where: { id: eventId, organizerId: organizer.id, deletedAt: null },
+    select: { status: true, endsAt: true },
+  });
+  if (!event) return { ok: false, error: "Event not found." };
+  if (event.status !== "PUBLISHED") return { ok: false, error: "Publish the event before going live." };
+  const now = new Date();
+  if (event.endsAt <= now) return { ok: false, error: "This event has already ended." };
+
+  await prisma.event.updateMany({ where: { id: eventId, organizerId: organizer.id, wentLiveAt: null }, data: { wentLiveAt: now } });
+  refresh(eventId);
+  return { ok: true };
+}
+
+/** Undo "Go live now". Events past their start time stay live anyway. */
+export async function undoGoLive(eventId: string) {
+  return updateOwnEvent(eventId, { wentLiveAt: null });
 }
 
 /** Step 1 of deleting: what deleting would do (refunds, tickets cancelled). */

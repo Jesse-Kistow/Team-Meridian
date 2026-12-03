@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { BellOffIcon, MoreIcon, PinIcon, SearchIcon, TrashIcon } from "./OrganizerIcons";
+import { BellOffIcon, BroadcastIcon, MoreIcon, PinIcon, SearchIcon, TrashIcon } from "./OrganizerIcons";
 import { percent } from "./format";
 import DeleteEventDialog from "./DeleteEventDialog";
 import type { DeleteEventImpact, DeleteEventResult, EventStatus, OrganizerEventRow, RowActionResult } from "./types";
@@ -16,22 +16,47 @@ type Props = {
   /** Row actions. Pass server actions; a row's menu only shows the actions provided. */
   onSetPinned?: (eventId: string, pinned: boolean) => Promise<RowActionResult>;
   onSetMuted?: (eventId: string, muted: boolean) => Promise<RowActionResult>;
+  onGoLive?: (eventId: string) => Promise<RowActionResult>;
+  onUndoGoLive?: (eventId: string) => Promise<RowActionResult>;
   loadDeleteImpact?: (eventId: string) => Promise<{ ok: true; impact: DeleteEventImpact } | { ok: false; error: string }>;
   onDelete?: (eventId: string, confirmation: string) => Promise<DeleteEventResult>;
 };
 
 type Notice = { kind: "ok" | "error"; text: string };
 
-/** The "⋯" menu on each row: pin, mute, delete. */
+/** Next to each event's name: red while the event is live, greyed out otherwise. */
+function LiveBadge({ live }: { live: boolean }) {
+  return (
+    <span
+      title={live ? "This event is live now" : "Not live"}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-extrabold tracking-wider ${
+        live ? "bg-[#E5263B] text-white shadow-[0_0_0_3px_rgba(229,38,59,0.15)]" : "bg-[#F1EFF3] text-[#B3AEB9]"
+      }`}
+    >
+      <span className="relative flex h-1.5 w-1.5">
+        {live && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75 motion-reduce:animate-none" />}
+        <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${live ? "bg-white" : "bg-[#C9C4CF]"}`} />
+      </span>
+      LIVE
+      <span className="sr-only">{live ? " now" : " (not live)"}</span>
+    </span>
+  );
+}
+
+/** The "⋯" menu on each row: go live, pin, mute, delete. */
 function RowMenu({
   event,
   disabled,
+  onGoLive,
+  onUndoGoLive,
   onPin,
   onMute,
   onDelete,
 }: {
   event: OrganizerEventRow;
   disabled: boolean;
+  onGoLive?: () => void;
+  onUndoGoLive?: () => void;
   onPin?: () => void;
   onMute?: () => void;
   onDelete?: () => void;
@@ -73,6 +98,16 @@ function RowMenu({
       </button>
       {open && (
         <div role="menu" className="absolute right-0 top-[48px] z-20 w-52 overflow-hidden rounded-xl border border-[#E5E1E8] bg-white py-1 shadow-lg">
+          {onGoLive && event.canGoLive && (
+            <button type="button" role="menuitem" className={`${item} text-[#E5263B]`} onClick={pick(onGoLive)}>
+              <BroadcastIcon width={16} height={16} /> Go live now
+            </button>
+          )}
+          {onUndoGoLive && event.wentLiveEarly && (
+            <button type="button" role="menuitem" className={`${item} text-[#211E29]`} onClick={pick(onUndoGoLive)}>
+              <BroadcastIcon width={16} height={16} /> Undo go live
+            </button>
+          )}
           {onPin && (
             <button type="button" role="menuitem" className={`${item} text-[#211E29]`} onClick={pick(onPin)}>
               <PinIcon width={16} height={16} /> {event.pinned ? "Unpin" : "Pin to top"}
@@ -109,6 +144,8 @@ export default function EventsList({
   basePath = "/organizer/events",
   onSetPinned,
   onSetMuted,
+  onGoLive,
+  onUndoGoLive,
   loadDeleteImpact,
   onDelete,
 }: Props) {
@@ -268,6 +305,7 @@ export default function EventsList({
                     </span>
                   )}
                   <span className="truncate">{e.title}</span>
+                  <LiveBadge live={e.live} />
                 </p>
                 <p className="flex min-w-0 items-center gap-2 text-xs text-[#79747F]">
                   <span className="truncate">{e.venueLabel}</span>
@@ -304,6 +342,8 @@ export default function EventsList({
                 <RowMenu
                   event={e}
                   disabled={busyId === e.id}
+                  onGoLive={onGoLive && (() => runRowAction(e.id, () => onGoLive(e.id), `“${e.title}” is live now.`))}
+                  onUndoGoLive={onUndoGoLive && (() => runRowAction(e.id, () => onUndoGoLive(e.id), `“${e.title}” is no longer live. It goes live at its start time.`))}
                   onPin={onSetPinned && (() => runRowAction(e.id, () => onSetPinned(e.id, !e.pinned), e.pinned ? `Unpinned “${e.title}”.` : `Pinned “${e.title}” to the top.`))}
                   onMute={
                     onSetMuted &&
