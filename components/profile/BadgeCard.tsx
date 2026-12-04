@@ -14,13 +14,13 @@ export default function BadgeCard({ icon, title, lines, earned }: BadgeCardProps
         <span
           className={`flex size-16 items-center justify-center rounded-3xl border-2 ${
             earned
-              ? "border-purple-300 bg-violet-100 text-violet-600"
+              ? "border-brand-light bg-brand-soft text-brand"
               : "border-zinc-200 bg-stone-200 text-zinc-500"
           }`}
         >
           {icon}
         </span>
-        <span className={`text-xs font-bold ${earned ? "text-violet-600" : "text-zinc-500"}`}>
+        <span className={`text-xs font-bold ${earned ? "text-brand" : "text-zinc-500"}`}>
           {earned ? "Earned" : "Locked"}
         </span>
       </div>

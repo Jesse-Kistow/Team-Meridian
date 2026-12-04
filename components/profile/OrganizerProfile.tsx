@@ -52,13 +52,13 @@ export default async function OrganizerProfile({ user }: { user: User }) {
 
       <div className="grid items-start gap-9 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-col gap-7">
-          <section className="flex flex-col gap-5 rounded-[20px] bg-indigo-950 p-7 text-white">
+          <section className="flex flex-col gap-5 rounded-[20px] bg-night p-7 text-white">
             <h2 className="text-2xl font-extrabold leading-10">Your organizer workspace</h2>
             <p className="text-base text-gray-300">Manage events, ticket sales and door check-in.</p>
 
             {latest ? (
               <div className="flex items-center gap-5">
-                <div className="flex h-24 w-32 shrink-0 items-center justify-center rounded-[20px] bg-violet-600/30 text-violet-200">
+                <div className="flex h-24 w-32 shrink-0 items-center justify-center rounded-[20px] bg-brand/30 text-accent-bright">
                   <CalendarIcon className="size-8" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -84,7 +84,7 @@ export default async function OrganizerProfile({ user }: { user: User }) {
 
             <Link
               href="/organizer/events"
-              className="flex h-12 items-center justify-center rounded-xl bg-violet-600 text-sm font-bold text-white hover:bg-violet-700"
+              className="flex h-12 items-center justify-center rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-hover"
             >
               Open ticket &amp; event management →
             </Link>

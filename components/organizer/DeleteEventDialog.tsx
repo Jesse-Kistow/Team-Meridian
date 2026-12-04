@@ -62,7 +62,7 @@ export default function DeleteEventDialog({ eventId, eventTitle, loadImpact, onD
       onClose={onClose}
       onCancel={(e) => pending && e.preventDefault()}
       aria-labelledby="delete-event-title"
-      className="m-auto w-[min(520px,calc(100vw-32px))] rounded-[20px] border border-[#E5E1E8] bg-white p-0 text-[#211E29] backdrop:bg-[#211E29]/40"
+      className="m-auto w-[min(520px,calc(100vw-32px))] rounded-[20px] border border-line bg-white p-0 text-ink backdrop:bg-ink/40"
     >
       <div className="flex flex-col gap-5 p-6 sm:p-7">
         <div className="flex items-start gap-3">
@@ -77,7 +77,7 @@ export default function DeleteEventDialog({ eventId, eventTitle, loadImpact, onD
           </div>
         </div>
 
-        {!impact && !error && <p className="text-sm text-[#79747F]">Checking ticket sales…</p>}
+        {!impact && !error && <p className="text-sm text-ink-muted">Checking ticket sales…</p>}
 
         {impact && step === 1 && (
           <div className="flex flex-col gap-3 text-sm">
@@ -86,18 +86,18 @@ export default function DeleteEventDialog({ eventId, eventTitle, loadImpact, onD
                 <div className="grid grid-cols-3 gap-3 rounded-xl bg-[#F7F5F1] p-4">
                   <div>
                     <p className="text-lg font-extrabold">{impact.ticketsSold}</p>
-                    <p className="text-xs text-[#79747F]">Tickets sold</p>
+                    <p className="text-xs text-ink-muted">Tickets sold</p>
                   </div>
                   <div>
                     <p className="text-lg font-extrabold">{impact.attendees}</p>
-                    <p className="text-xs text-[#79747F]">Attendees</p>
+                    <p className="text-xs text-ink-muted">Attendees</p>
                   </div>
                   <div>
                     <p className="text-lg font-extrabold text-[#A53E50]">{formatMoney(impact.refundCents)}</p>
-                    <p className="text-xs text-[#79747F]">To refund</p>
+                    <p className="text-xs text-ink-muted">To refund</p>
                   </div>
                 </div>
-                <ul className="list-disc space-y-1 pl-5 text-[#211E29]">
+                <ul className="list-disc space-y-1 pl-5 text-ink">
                   <li>
                     Every attendee gets a full refund to their original payment method ({plural(impact.paidOrders, "order")}, {formatMoney(impact.refundCents)} total).
                   </li>
@@ -109,7 +109,7 @@ export default function DeleteEventDialog({ eventId, eventTitle, loadImpact, onD
               <p>No tickets have been sold for this event, so nobody needs a refund.</p>
             )}
             {impact.pendingOrders > 0 && (
-              <p className="text-[#79747F]">
+              <p className="text-ink-muted">
                 {plural(impact.pendingOrders, "checkout")} in progress will be cancelled. Anyone who completes payment anyway is refunded automatically.
               </p>
             )}
@@ -136,7 +136,7 @@ export default function DeleteEventDialog({ eventId, eventTitle, loadImpact, onD
                       confirm();
                     }
                   }}
-                  className="h-12 w-full rounded-xl border border-[#E5E1E8] px-4 outline-none focus:border-[#A53E50] focus:ring-2 focus:ring-[#A53E50]/20"
+                  className="h-12 w-full rounded-xl border border-line px-4 outline-none focus:border-[#A53E50] focus:ring-2 focus:ring-[#A53E50]/20"
                 />
               </>
             ) : (
@@ -156,7 +156,7 @@ export default function DeleteEventDialog({ eventId, eventTitle, loadImpact, onD
             type="button"
             disabled={pending}
             onClick={() => (step === 2 ? setStep(1) : dialogRef.current?.close())}
-            className="h-11 rounded-xl border border-[#E5E1E8] px-5 text-sm font-bold hover:bg-[#F7F5F1] disabled:opacity-60"
+            className="h-11 rounded-xl border border-line px-5 text-sm font-bold hover:bg-[#F7F5F1] disabled:opacity-60"
           >
             {step === 2 ? "Back" : "Keep event"}
           </button>

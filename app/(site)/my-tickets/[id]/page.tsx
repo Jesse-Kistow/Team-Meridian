@@ -74,7 +74,7 @@ async function TicketContent({ params }: { params: Promise<{ id: string }> }) {
 // Reading the user and params needs a <Suspense> boundary under Cache Components.
 export default function TicketPage({ params }: PageProps<"/my-tickets/[id]">) {
   return (
-    <Suspense fallback={<p className="px-4 py-12 text-center text-sm text-[#79747F]">Loading your ticket…</p>}>
+    <Suspense fallback={<p className="px-4 py-12 text-center text-sm text-ink-muted">Loading your ticket…</p>}>
       <TicketContent params={params} />
     </Suspense>
   );

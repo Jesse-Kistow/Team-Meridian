@@ -30,12 +30,12 @@ function LiveBadge({ live }: { live: boolean }) {
     <span
       title={live ? "This event is live now" : "Not live"}
       className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-extrabold tracking-wider ${
-        live ? "bg-[#E5263B] text-white shadow-[0_0_0_3px_rgba(229,38,59,0.15)]" : "bg-[#F1EFF3] text-[#B3AEB9]"
+        live ? "bg-[#E5263B] text-white shadow-[0_0_0_3px_rgba(229,38,59,0.15)]" : "bg-[#F0F2ED] text-[#B0B6AC]"
       }`}
     >
       <span className="relative flex h-1.5 w-1.5">
         {live && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75 motion-reduce:animate-none" />}
-        <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${live ? "bg-white" : "bg-[#C9C4CF]"}`} />
+        <span className={`relative inline-flex h-1.5 w-1.5 rounded-full ${live ? "bg-white" : "bg-[#C5CAC1]"}`} />
       </span>
       LIVE
       <span className="sr-only">{live ? " now" : " (not live)"}</span>
@@ -92,29 +92,29 @@ function RowMenu({
         aria-expanded={open}
         disabled={disabled}
         onClick={() => setOpen((x) => !x)}
-        className="flex h-[42px] w-[42px] items-center justify-center rounded-lg border border-[#E5E1E8] text-[#211E29] hover:bg-[#F7F5F1] disabled:opacity-50"
+        className="flex h-[42px] w-[42px] items-center justify-center rounded-lg border border-line text-ink hover:bg-[#F7F5F1] disabled:opacity-50"
       >
         <MoreIcon width={18} height={18} />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 top-[48px] z-20 w-52 overflow-hidden rounded-xl border border-[#E5E1E8] bg-white py-1 shadow-lg">
+        <div role="menu" className="absolute right-0 top-[48px] z-20 w-52 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-lg">
           {onGoLive && event.canGoLive && (
             <button type="button" role="menuitem" className={`${item} text-[#E5263B]`} onClick={pick(onGoLive)}>
               <BroadcastIcon width={16} height={16} /> Go live now
             </button>
           )}
           {onUndoGoLive && event.wentLiveEarly && (
-            <button type="button" role="menuitem" className={`${item} text-[#211E29]`} onClick={pick(onUndoGoLive)}>
+            <button type="button" role="menuitem" className={`${item} text-ink`} onClick={pick(onUndoGoLive)}>
               <BroadcastIcon width={16} height={16} /> Undo go live
             </button>
           )}
           {onPin && (
-            <button type="button" role="menuitem" className={`${item} text-[#211E29]`} onClick={pick(onPin)}>
+            <button type="button" role="menuitem" className={`${item} text-ink`} onClick={pick(onPin)}>
               <PinIcon width={16} height={16} /> {event.pinned ? "Unpin" : "Pin to top"}
             </button>
           )}
           {onMute && (
-            <button type="button" role="menuitem" className={`${item} text-[#211E29]`} onClick={pick(onMute)}>
+            <button type="button" role="menuitem" className={`${item} text-ink`} onClick={pick(onMute)}>
               <BellOffIcon width={16} height={16} /> {event.muted ? "Unmute" : "Mute (hide from Discover)"}
             </button>
           )}
@@ -133,7 +133,7 @@ type Filter = "ALL" | EventStatus;
 
 const badge: Record<EventStatus, { label: string; cls: string }> = {
   PUBLISHED: { label: "Published", cls: "bg-[#E3F3EB] text-[#23745B]" },
-  DRAFT: { label: "Draft", cls: "bg-[#EEE7FF] text-[#713EFF]" },
+  DRAFT: { label: "Draft", cls: "bg-brand-soft text-brand" },
   CANCELLED: { label: "Cancelled", cls: "bg-[#FBECEF] text-[#A53E50]" },
 };
 
@@ -199,29 +199,29 @@ export default function EventsList({
     <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-7 px-4 py-8 sm:px-8 lg:px-16">
       <div className="flex flex-wrap items-center justify-between gap-6">
         <div className="flex flex-col gap-1.5">
-          <p className="text-[11px] font-extrabold tracking-wide text-[#713EFF]">ORGANIZER / {organizerName.toUpperCase()}</p>
-          <h1 className="text-3xl font-extrabold text-[#211E29] sm:text-4xl">My Events</h1>
-          <p className="text-sm text-[#79747F]">Your events, all in one place. Create, edit and manage every detail.</p>
+          <p className="text-[11px] font-extrabold tracking-wide text-brand">ORGANIZER / {organizerName.toUpperCase()}</p>
+          <h1 className="text-3xl font-extrabold text-ink sm:text-4xl">My Events</h1>
+          <p className="text-sm text-ink-muted">Your events, all in one place. Create, edit and manage every detail.</p>
         </div>
-        <Link href={createHref} className="flex h-[50px] items-center rounded-xl bg-[#713EFF] px-6 text-sm font-bold text-white hover:bg-[#5F2FE6]">
+        <Link href={createHref} className="flex h-[50px] items-center rounded-xl bg-brand px-6 text-sm font-bold text-white hover:bg-brand-hover">
           Create an event +
         </Link>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-4 rounded-2xl border border-[#E5E1E8] bg-white px-6 py-5">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-4 rounded-2xl border border-line bg-white px-6 py-5">
         <div className="min-w-[220px] flex-1">
-          <p className="text-base font-bold text-[#211E29]">{organizerName}</p>
-          <p className="text-[13px] text-[#79747F]">Only events created by your organizer account appear here.</p>
+          <p className="text-base font-bold text-ink">{organizerName}</p>
+          <p className="text-[13px] text-ink-muted">Only events created by your organizer account appear here.</p>
         </div>
         {[
-          { n: counts.ALL, label: "Total events", color: "text-[#211E29]" },
+          { n: counts.ALL, label: "Total events", color: "text-ink" },
           { n: counts.PUBLISHED, label: "Published", color: "text-[#23745B]" },
-          { n: counts.DRAFT, label: "Draft", color: "text-[#713EFF]" },
+          { n: counts.DRAFT, label: "Draft", color: "text-brand" },
           { n: counts.CANCELLED, label: "Cancelled", color: "text-[#A53E50]" },
         ].map((s) => (
           <div key={s.label} className="w-[100px]">
             <p className={`text-2xl font-extrabold ${s.color}`}>{s.n}</p>
-            <p className="text-xs font-medium text-[#79747F]">{s.label}</p>
+            <p className="text-xs font-medium text-ink-muted">{s.label}</p>
           </div>
         ))}
       </div>
@@ -252,32 +252,32 @@ export default function EventsList({
         />
       )}
 
-      <div className="rounded-2xl border border-[#E5E1E8] bg-white">
-        <div className="flex flex-wrap items-center gap-2 border-b border-[#E5E1E8] px-6 py-5">
+      <div className="rounded-2xl border border-line bg-white">
+        <div className="flex flex-wrap items-center gap-2 border-b border-line px-6 py-5">
           {tabs.map((t) => (
             <button
               key={t.key}
               type="button"
               onClick={() => setFilter(t.key)}
               aria-pressed={filter === t.key}
-              className={`rounded-lg px-3.5 py-2.5 text-[13px] ${filter === t.key ? "bg-[#EEE7FF] font-bold text-[#713EFF]" : "font-medium text-[#79747F] hover:bg-[#F7F5F1]"}`}
+              className={`rounded-lg px-3.5 py-2.5 text-[13px] ${filter === t.key ? "bg-brand-soft font-bold text-brand" : "font-medium text-ink-muted hover:bg-[#F7F5F1]"}`}
             >
               {t.label} <span className="ml-1">{counts[t.key]}</span>
             </button>
           ))}
-          <div className="ml-auto flex h-10 w-full items-center gap-2 rounded-lg border border-[#E5E1E8] px-3.5 focus-within:border-[#713EFF] sm:w-[236px]">
-            <SearchIcon width={16} height={16} className="text-[#79747F]" />
+          <div className="ml-auto flex h-10 w-full items-center gap-2 rounded-lg border border-line px-3.5 focus-within:border-brand sm:w-[236px]">
+            <SearchIcon width={16} height={16} className="text-ink-muted" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search your events…"
               aria-label="Search your events"
-              className="w-full bg-transparent text-[13px] text-[#211E29] outline-none placeholder:text-[#79747F]"
+              className="w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-muted"
             />
           </div>
         </div>
 
-        <div className="hidden grid-cols-[minmax(0,2.1fr)_1.1fr_0.9fr_0.9fr_minmax(0,2fr)] gap-4 border-b border-[#E5E1E8] bg-[#FCFBFD] px-6 py-3.5 text-[11px] font-semibold text-[#79747F] lg:grid">
+        <div className="hidden grid-cols-[minmax(0,2.1fr)_1.1fr_0.9fr_0.9fr_minmax(0,2fr)] gap-4 border-b border-line bg-[#FBFCFA] px-6 py-3.5 text-[11px] font-semibold text-ink-muted lg:grid">
           <span>EVENT</span>
           <span>DATE &amp; TIME</span>
           <span>STATUS</span>
@@ -286,7 +286,7 @@ export default function EventsList({
         </div>
 
         {visible.length === 0 && (
-          <p className="px-6 py-12 text-center text-sm text-[#79747F]">
+          <p className="px-6 py-12 text-center text-sm text-ink-muted">
             {events.length === 0 ? "You haven't created any events yet." : "No events match your filters."}
           </p>
         )}
@@ -295,11 +295,11 @@ export default function EventsList({
           const b = badge[e.status];
           const onSale = e.status === "PUBLISHED";
           return (
-            <div key={e.id} className="grid gap-4 border-b border-[#E5E1E8] px-6 py-6 lg:grid-cols-[minmax(0,2.1fr)_1.1fr_0.9fr_0.9fr_minmax(0,2fr)] lg:items-center lg:py-[30px]">
+            <div key={e.id} className="grid gap-4 border-b border-line px-6 py-6 lg:grid-cols-[minmax(0,2.1fr)_1.1fr_0.9fr_0.9fr_minmax(0,2fr)] lg:items-center lg:py-[30px]">
               <div className="min-w-0">
-                <p className="flex min-w-0 items-center gap-1.5 text-[17px] font-bold text-[#211E29]">
+                <p className="flex min-w-0 items-center gap-1.5 text-[17px] font-bold text-ink">
                   {e.pinned && (
-                    <span title="Pinned" className="shrink-0 text-[#713EFF]">
+                    <span title="Pinned" className="shrink-0 text-brand">
                       <PinIcon width={16} height={16} />
                       <span className="sr-only">Pinned: </span>
                     </span>
@@ -307,36 +307,36 @@ export default function EventsList({
                   <span className="truncate">{e.title}</span>
                   <LiveBadge live={e.live} />
                 </p>
-                <p className="flex min-w-0 items-center gap-2 text-xs text-[#79747F]">
+                <p className="flex min-w-0 items-center gap-2 text-xs text-ink-muted">
                   <span className="truncate">{e.venueLabel}</span>
                   {e.muted && (
-                    <span title="Hidden from Discover and search" className="flex shrink-0 items-center gap-1 rounded-full bg-[#F1EFF3] px-2 py-0.5 text-[11px] font-bold text-[#5E5966]">
+                    <span title="Hidden from Discover and search" className="flex shrink-0 items-center gap-1 rounded-full bg-[#F0F2ED] px-2 py-0.5 text-[11px] font-bold text-[#585E55]">
                       <BellOffIcon width={12} height={12} /> Muted
                     </span>
                   )}
                 </p>
               </div>
               <div>
-                <p className="text-sm font-semibold text-[#211E29]">{e.dateLabel}</p>
-                <p className="text-xs text-[#79747F]">{e.timeLabel}</p>
+                <p className="text-sm font-semibold text-ink">{e.dateLabel}</p>
+                <p className="text-xs text-ink-muted">{e.timeLabel}</p>
               </div>
               <div>
                 <span className={`inline-block rounded-full px-[11px] py-1.5 text-xs font-bold ${b.cls}`}>{b.label}</span>
               </div>
               <div>
-                <p className="text-sm font-bold text-[#211E29]">{onSale ? `${e.sold} / ${e.capacity}` : "—"}</p>
-                <p className="text-xs text-[#79747F]">
+                <p className="text-sm font-bold text-ink">{onSale ? `${e.sold} / ${e.capacity}` : "—"}</p>
+                <p className="text-xs text-ink-muted">
                   {onSale ? `${percent(e.sold, e.capacity)}% of capacity` : e.status === "DRAFT" ? "Not on sale" : "Sales closed"}
                 </p>
               </div>
               <div className="flex items-center gap-2.5 lg:justify-end">
                 {/* Cancelled events are read-only, so there's nothing to edit */}
                 {e.status !== "CANCELLED" && (
-                  <Link href={`${basePath}/${e.id}/edit`} className="rounded-lg border border-[#E5E1E8] px-[22px] py-[11px] text-[13px] font-bold text-[#211E29] hover:bg-[#F7F5F1]">
+                  <Link href={`${basePath}/${e.id}/edit`} className="rounded-lg border border-line px-[22px] py-[11px] text-[13px] font-bold text-ink hover:bg-[#F7F5F1]">
                     Edit
                   </Link>
                 )}
-                <Link href={`${basePath}/${e.id}`} className="flex h-[42px] items-center justify-center rounded-xl bg-[#EEE7FF] px-5 text-sm font-bold text-[#713EFF] hover:bg-[#E2D6FF] lg:w-40">
+                <Link href={`${basePath}/${e.id}`} className="flex h-[42px] items-center justify-center rounded-xl bg-brand-soft px-5 text-sm font-bold text-brand hover:bg-brand-tint lg:w-40">
                   Open dashboard
                 </Link>
                 <RowMenu
@@ -361,7 +361,7 @@ export default function EventsList({
           );
         })}
 
-        <div className="flex flex-wrap justify-between gap-2 px-6 py-5 text-xs text-[#79747F]">
+        <div className="flex flex-wrap justify-between gap-2 px-6 py-5 text-xs text-ink-muted">
           <span>
             {visible.length === events.length ? `Showing all ${events.length} events` : `Showing ${visible.length} of ${events.length} events`}
           </span>

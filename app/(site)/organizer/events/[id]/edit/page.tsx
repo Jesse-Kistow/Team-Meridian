@@ -39,7 +39,7 @@ async function EditEvent({ params }: { params: Promise<{ id: string }> }) {
 
 export default function EditEventPage({ params }: PageProps<"/organizer/events/[id]/edit">) {
   return (
-    <Suspense fallback={<p className="px-4 py-12 text-center text-sm text-[#79747F]">Loading event…</p>}>
+    <Suspense fallback={<p className="px-4 py-12 text-center text-sm text-ink-muted">Loading event…</p>}>
       <EditEvent params={params} />
     </Suspense>
   );

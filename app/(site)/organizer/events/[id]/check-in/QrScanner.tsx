@@ -69,7 +69,7 @@ export default function QrScanner({ onScan, paused }: Props) {
 
   return (
     <div className="flex w-full max-w-[320px] flex-col items-center gap-3">
-      <div id={elementId} className="w-full overflow-hidden rounded-[28px] border-2 border-[#B598FF]" />
+      <div id={elementId} className="w-full overflow-hidden rounded-[28px] border-2 border-accent-bright" />
       {error && <p className="text-center text-[13px] text-[#F2B8B5]">{error}</p>}
     </div>
   );

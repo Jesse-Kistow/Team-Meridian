@@ -57,11 +57,10 @@ export default function Navbar() {
     <header className="grid h-20 grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-200 bg-stone-100 px-6 lg:px-16">
       {/* Left: logo */}
       <Link href="/" className="flex items-center gap-3 justify-self-start">
-        <span className="flex size-9 items-center justify-center rounded-[10px] bg-violet-600 text-white">
-          <TicketIcon className="size-5" />
-        </span>
-        <span className="hidden text-xs font-extrabold text-neutral-800 sm:block">
-          EVENT AGGREGATOR
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/lyme-logo.svg" alt="" width={36} height={36} className="size-9" />
+        <span className="hidden text-base font-black tracking-wide text-brand sm:block">
+          LYME
         </span>
       </Link>
 
@@ -76,7 +75,7 @@ export default function Navbar() {
               aria-current={active ? "page" : undefined}
               className={`flex h-11 items-center gap-2.5 rounded-xl px-4 text-sm transition-colors md:px-5 ${
                 active
-                  ? "bg-violet-100 font-bold text-violet-600"
+                  ? "bg-brand-soft font-bold text-brand"
                   : "font-medium text-zinc-500 hover:bg-stone-200"
               }`}
             >
@@ -99,7 +98,7 @@ export default function Navbar() {
               <BellIcon className="size-5" />
             </button>
             <Link href="/profile" className="flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-full bg-violet-100 text-base font-bold tracking-tight text-violet-600">
+              <span className="flex size-10 items-center justify-center rounded-full bg-brand-soft text-base font-bold tracking-tight text-brand">
                 {initialsOf(name)}
               </span>
               <span className="hidden flex-col gap-0.5 lg:flex">
@@ -122,7 +121,7 @@ export default function Navbar() {
             </Link>
             <Link
               href="/sign-up"
-              className="rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-violet-700"
+              className="rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white hover:bg-brand-hover"
             >
               Sign up
             </Link>

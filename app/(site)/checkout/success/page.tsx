@@ -52,10 +52,10 @@ async function Result({ searchParams }: { searchParams: Promise<Record<string, s
   if (order.status === "PAID") {
     return (
       <Panel eyebrow="YOU'RE IN" title={`See you at ${order.event.title}!`}>
-        <p className="text-[15px] text-[#4A4553]">
+        <p className="text-[15px] text-[#454B42]">
           {summary} · {formatMoney(order.totalCents)} paid. Your {ticketCount === 1 ? "ticket is" : `${ticketCount} tickets are`} ready.
         </p>
-        <p className="text-[13px] text-[#79747F]">
+        <p className="text-[13px] text-ink-muted">
           {order.event.venue}, {order.event.city}
         </p>
         <div className="flex flex-wrap gap-3">
@@ -69,7 +69,7 @@ async function Result({ searchParams }: { searchParams: Promise<Record<string, s
   if (order.status === "PENDING") {
     return (
       <Panel eyebrow="PAYMENT PROCESSING" title="Almost there…">
-        <p className="text-[15px] text-[#4A4553]">
+        <p className="text-[15px] text-[#454B42]">
           We&apos;re waiting for your payment for {summary} to {order.event.title} to clear. Your tickets are held
           for you, and they&apos;ll show up in My Tickets as soon as it does.
         </p>
@@ -86,7 +86,7 @@ async function Result({ searchParams }: { searchParams: Promise<Record<string, s
       eyebrow={order.status === "REFUNDED" ? "REFUNDED" : "ORDER NOT COMPLETED"}
       title={order.status === "REFUNDED" ? "Those tickets sold out" : "This order didn't go through"}
     >
-      <p className="text-[15px] text-[#4A4553]">
+      <p className="text-[15px] text-[#454B42]">
         {order.status === "REFUNDED"
           ? "Your payment arrived after your hold ran out and the tickets had gone to someone else, so we've refunded you in full."
           : "Your payment wasn't completed, so nothing was charged and the tickets were released."}
@@ -101,8 +101,8 @@ async function Result({ searchParams }: { searchParams: Promise<Record<string, s
 function Panel({ eyebrow, title, children }: { eyebrow: string; title: string; children: React.ReactNode }) {
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 py-16 sm:px-8">
-      <p className="text-[11px] font-extrabold tracking-wide text-[#713EFF]">{eyebrow}</p>
-      <h1 className="text-3xl font-extrabold text-[#211E29] sm:text-4xl">{title}</h1>
+      <p className="text-[11px] font-extrabold tracking-wide text-brand">{eyebrow}</p>
+      <h1 className="text-3xl font-extrabold text-ink sm:text-4xl">{title}</h1>
       {children}
     </div>
   );
@@ -110,7 +110,7 @@ function Panel({ eyebrow, title, children }: { eyebrow: string; title: string; c
 
 function PrimaryLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="rounded-xl bg-[#713EFF] px-5 py-3 text-sm font-bold text-white hover:bg-[#5F2EEB]">
+    <Link href={href} className="rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white hover:bg-brand-hover">
       {children}
     </Link>
   );
@@ -118,7 +118,7 @@ function PrimaryLink({ href, children }: { href: string; children: React.ReactNo
 
 function SecondaryLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="rounded-xl border border-[#E5E1E8] bg-white px-5 py-3 text-sm font-bold text-[#211E29] hover:border-[#B598FF]">
+    <Link href={href} className="rounded-xl border border-line bg-white px-5 py-3 text-sm font-bold text-ink hover:border-accent-bright">
       {children}
     </Link>
   );
@@ -126,7 +126,7 @@ function SecondaryLink({ href, children }: { href: string; children: React.React
 
 export default function CheckoutSuccessPage({ searchParams }: PageProps<"/checkout/success">) {
   return (
-    <Suspense fallback={<p className="px-4 py-16 text-center text-sm text-[#79747F]">Confirming your order…</p>}>
+    <Suspense fallback={<p className="px-4 py-16 text-center text-sm text-ink-muted">Confirming your order…</p>}>
       <Result searchParams={searchParams} />
     </Suspense>
   );
