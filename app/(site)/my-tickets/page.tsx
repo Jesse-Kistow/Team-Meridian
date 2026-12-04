@@ -32,7 +32,7 @@ async function MyTicketsContent() {
 // Reading the signed-in user needs a <Suspense> boundary under Cache Components.
 export default function MyTicketsPage() {
   return (
-    <Suspense fallback={<p className="px-4 py-12 text-center text-sm text-[#79747F]">Loading your tickets…</p>}>
+    <Suspense fallback={<p className="px-4 py-12 text-center text-sm text-ink-muted">Loading your tickets…</p>}>
       <MyTicketsContent />
     </Suspense>
   );

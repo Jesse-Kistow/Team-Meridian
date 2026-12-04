@@ -84,21 +84,21 @@ export default function CheckInClient({ event, sold, checkedIn: initialCheckedIn
             </p>
           )}
           {matches && (
-            <section aria-label="Search results" className="rounded-[20px] border border-[#E5E1E8] bg-white p-6 sm:p-7">
+            <section aria-label="Search results" className="rounded-[20px] border border-line bg-white p-6 sm:p-7">
               <div className="mb-4 flex items-center justify-between">
-                <p className="text-sm font-bold text-[#211E29]">
+                <p className="text-sm font-bold text-ink">
                   {matches.length === 0 ? "No tickets match that search." : `${matches.length} matching ticket${matches.length === 1 ? "" : "s"}`}
                 </p>
-                <button type="button" onClick={() => setMatches(null)} className="text-[13px] text-[#79747F] hover:text-[#211E29]">
+                <button type="button" onClick={() => setMatches(null)} className="text-[13px] text-ink-muted hover:text-ink">
                   Close
                 </button>
               </div>
-              <ul className="flex flex-col divide-y divide-[#E5E1E8]">
+              <ul className="flex flex-col divide-y divide-line">
                 {matches.map((m) => (
                   <li key={m.ticketId} className="flex flex-wrap items-center justify-between gap-3 py-3">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-[#211E29]">{m.name}</p>
-                      <p className="truncate text-xs text-[#79747F]">
+                      <p className="truncate text-sm font-bold text-ink">{m.name}</p>
+                      <p className="truncate text-xs text-ink-muted">
                         {m.email} · {m.tierName} · Ticket {m.ticketCode} · {statusLabel[m.status]}
                       </p>
                     </div>
@@ -107,7 +107,7 @@ export default function CheckInClient({ event, sold, checkedIn: initialCheckedIn
                         type="button"
                         disabled={pending}
                         onClick={() => admitById(m.ticketId)}
-                        className="rounded-lg bg-[#713EFF] px-4 py-2 text-[13px] font-bold text-white hover:bg-[#5F2FE6] disabled:opacity-60"
+                        className="rounded-lg bg-brand px-4 py-2 text-[13px] font-bold text-white hover:bg-brand-hover disabled:opacity-60"
                       >
                         Check in
                       </button>

@@ -1,12 +1,17 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Inter } from "next/font/google";
 const inter = Inter({ subsets: ["latin"] });
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Event Aggregator",
+  title: { default: "LYME", template: "%s · LYME" },
+  applicationName: "LYME",
   description: "Discover, buy and manage event tickets.",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#386631",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

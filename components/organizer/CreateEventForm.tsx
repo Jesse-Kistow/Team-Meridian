@@ -54,15 +54,15 @@ const blank: EventFormValues = {
 };
 
 const inputCls =
-  "h-[52px] w-full rounded-xl border border-[#E5E1E8] bg-white px-4 text-sm text-[#211E29] placeholder:text-[#79747F] outline-none focus:border-[#713EFF] focus:ring-2 focus:ring-[#713EFF]/20";
+  "h-[52px] w-full rounded-xl border border-line bg-white px-4 text-sm text-ink placeholder:text-ink-muted outline-none focus:border-brand focus:ring-2 focus:ring-brand/20";
 const tierInputCls =
-  "h-12 w-full rounded-[10px] border border-[#E5E1E8] bg-[#F7F5F1] px-3.5 text-sm text-[#211E29] outline-none focus:border-[#713EFF] focus:ring-2 focus:ring-[#713EFF]/20";
-const cardCls = "rounded-[20px] border border-[#E5E1E8] bg-white p-6 sm:p-7";
+  "h-12 w-full rounded-[10px] border border-line bg-[#F7F5F1] px-3.5 text-sm text-ink outline-none focus:border-brand focus:ring-2 focus:ring-brand/20";
+const cardCls = "rounded-[20px] border border-line bg-white p-6 sm:p-7";
 
 function Field({ label, htmlFor, children }: { label: string; htmlFor: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={htmlFor} className="text-[13px] font-semibold text-[#211E29]">
+      <label htmlFor={htmlFor} className="text-[13px] font-semibold text-ink">
         {label}
       </label>
       {children}
@@ -172,29 +172,29 @@ export default function CreateEventForm({
       }}
       noValidate
     >
-      <Link href={backHref} className="text-[13px] text-[#79747F] hover:text-[#211E29]">
+      <Link href={backHref} className="text-[13px] text-ink-muted hover:text-ink">
         ← Ticket &amp; event management / {heading}
       </Link>
 
       <div className="flex flex-wrap items-center justify-between gap-6">
         <div className="flex flex-col gap-2.5">
-          <p className="text-[11px] font-extrabold tracking-wide text-[#713EFF]">{eyebrow}</p>
-          <h1 className="text-3xl font-extrabold text-[#211E29] sm:text-4xl">{heading}</h1>
+          <p className="text-[11px] font-extrabold tracking-wide text-brand">{eyebrow}</p>
+          <h1 className="text-3xl font-extrabold text-ink sm:text-4xl">{heading}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-full bg-[#EEE7FF] px-3 py-[7px] text-[11px] font-bold text-[#713EFF]">{statusLabel}</span>
+          <span className="rounded-full bg-brand-soft px-3 py-[7px] text-[11px] font-bold text-brand">{statusLabel}</span>
           <button
             type="button"
             disabled={pending || uploadingCover}
             onClick={() => void submit(onSaveDraft)}
-            className="h-[50px] rounded-xl bg-[#EEE7FF] px-5 text-sm font-bold text-[#713EFF] hover:bg-[#E2D6FF] disabled:opacity-60"
+            className="h-[50px] rounded-xl bg-brand-soft px-5 text-sm font-bold text-brand hover:bg-brand-tint disabled:opacity-60"
           >
             Save draft
           </button>
           {previewHref ? (
             <Link
               href={previewHref}
-              className="flex h-[50px] items-center rounded-xl bg-[#EEE7FF] px-5 text-sm font-bold text-[#713EFF] hover:bg-[#E2D6FF]"
+              className="flex h-[50px] items-center rounded-xl bg-brand-soft px-5 text-sm font-bold text-brand hover:bg-brand-tint"
             >
               Preview event ↗
             </Link>
@@ -202,7 +202,7 @@ export default function CreateEventForm({
           <button
             type="submit"
             disabled={pending || uploadingCover}
-            className="h-[50px] rounded-xl bg-[#713EFF] px-5 text-sm font-bold text-white hover:bg-[#5F2FE6] disabled:opacity-60"
+            className="h-[50px] rounded-xl bg-brand px-5 text-sm font-bold text-white hover:bg-brand-hover disabled:opacity-60"
           >
             {pending ? "Saving…" : uploadingCover ? "Uploading image…" : "Publish event ↗"}
           </button>
@@ -224,7 +224,7 @@ export default function CreateEventForm({
         {/* Left column */}
         <div className="flex flex-col gap-6">
           <section className={`${cardCls} flex flex-col gap-[22px]`}>
-            <h2 className="text-[22px] font-extrabold text-[#211E29]">Event details</h2>
+            <h2 className="text-[22px] font-extrabold text-ink">Event details</h2>
             <Field label="Event name" htmlFor="title">
               <input id="title" className={inputCls} value={values.title} onChange={(e) => set("title", e.target.value)} placeholder="After Hours: Vol. 02" />
             </Field>
@@ -242,7 +242,7 @@ export default function CreateEventForm({
               <div className="relative">
                 <select
                   id="category"
-                  className={`${inputCls} appearance-none pr-10 ${category.choice ? "" : "text-[#79747F]"}`}
+                  className={`${inputCls} appearance-none pr-10 ${category.choice ? "" : "text-ink-muted"}`}
                   value={category.choice}
                   onChange={(e) => changeCategory({ ...category, choice: e.target.value })}
                 >
@@ -256,7 +256,7 @@ export default function CreateEventForm({
                   ))}
                   <option value={OTHER_CATEGORY}>Other…</option>
                 </select>
-                <ChevronDownIcon width={16} height={16} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[#79747F]" />
+                <ChevronDownIcon width={16} height={16} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-ink-muted" />
               </div>
               {category.choice === OTHER_CATEGORY && (
                 <input
@@ -294,17 +294,17 @@ export default function CreateEventForm({
 
           <section className={`${cardCls} flex flex-col gap-[22px]`}>
             <div className="flex items-start justify-between">
-              <h2 className="text-[22px] font-extrabold text-[#211E29]">Ticket tiers</h2>
+              <h2 className="text-[22px] font-extrabold text-ink">Ticket tiers</h2>
               <button
                 type="button"
                 onClick={() => setValues((v) => ({ ...v, tiers: [...v.tiers, newTier()] }))}
-                className="text-[13px] font-bold text-[#713EFF] hover:underline"
+                className="text-[13px] font-bold text-brand hover:underline"
               >
                 + Add tier
               </button>
             </div>
 
-            <div className="grid grid-cols-[minmax(0,1fr)_88px_72px_28px] gap-3 text-[11px] text-[#79747F] sm:grid-cols-[minmax(0,1fr)_100px_88px_28px] sm:gap-4">
+            <div className="grid grid-cols-[minmax(0,1fr)_88px_72px_28px] gap-3 text-[11px] text-ink-muted sm:grid-cols-[minmax(0,1fr)_100px_88px_28px] sm:gap-4">
               <span>TIER NAME</span>
               <span>USD</span>
               <span>QTY</span>
@@ -321,15 +321,15 @@ export default function CreateEventForm({
                   aria-label={`Remove tier ${i + 1}`}
                   disabled={values.tiers.length === 1}
                   onClick={() => setValues((v) => ({ ...v, tiers: v.tiers.filter((x) => x.key !== t.key) }))}
-                  className="text-[#79747F] hover:text-[#211E29] disabled:opacity-30"
+                  className="text-ink-muted hover:text-ink disabled:opacity-30"
                 >
                   <XIcon width={16} height={16} />
                 </button>
               </div>
             ))}
 
-            <hr className="border-[#E5E1E8]" />
-            <p className="text-xs text-[#79747F]">
+            <hr className="border-line" />
+            <p className="text-xs text-ink-muted">
               {totalTickets} tickets total · {formatMoney(potentialCents)} potential gross sales
             </p>
           </section>
@@ -339,21 +339,21 @@ export default function CreateEventForm({
         <div className="flex flex-col gap-6">
           <section className={`${cardCls} flex flex-col gap-[22px]`}>
             <div className="flex items-start justify-between">
-              <h2 className="text-[22px] font-extrabold text-[#211E29]">Event cover</h2>
-              <ImageIcon className="text-[#713EFF]" />
+              <h2 className="text-[22px] font-extrabold text-ink">Event cover</h2>
+              <ImageIcon className="text-brand" />
             </div>
             <CoverImageUpload value={values.imageUrl.trim()} onChange={(url) => set("imageUrl", url)} onUploadingChange={setUploadingCover} />
-            <p className="text-[13px] text-[#79747F]">
+            <p className="text-[13px] text-ink-muted">
               {values.title || "Untitled event"}
               {values.date ? ` · ${values.date}` : ""}
             </p>
           </section>
 
           <section className={`${cardCls} flex items-center gap-3.5`}>
-            <TrophyIcon width={26} height={26} className="shrink-0 text-[#713EFF]" />
+            <TrophyIcon width={26} height={26} className="shrink-0 text-brand" />
             <div className="flex-1">
-              <p className="text-[15px] font-bold text-[#211E29]">Reward a night well spent</p>
-              <p className="text-xs text-[#79747F]">Check-ins count toward badges</p>
+              <p className="text-[15px] font-bold text-ink">Reward a night well spent</p>
+              <p className="text-xs text-ink-muted">Check-ins count toward badges</p>
             </div>
             <button
               type="button"
@@ -361,7 +361,7 @@ export default function CreateEventForm({
               aria-checked={values.rewardBadges}
               aria-label="Reward attendees with badges"
               onClick={() => set("rewardBadges", !values.rewardBadges)}
-              className={`flex h-[26px] w-11 shrink-0 items-center rounded-full p-[3px] transition-colors ${values.rewardBadges ? "justify-end bg-[#713EFF]" : "justify-start bg-[#CFCAD6]"}`}
+              className={`flex h-[26px] w-11 shrink-0 items-center rounded-full p-[3px] transition-colors ${values.rewardBadges ? "justify-end bg-brand" : "justify-start bg-[#CBD1C7]"}`}
             >
               <span className="h-5 w-5 rounded-full bg-white" />
             </button>

@@ -84,7 +84,7 @@ export default function CoverImageUpload({ value, onChange, onUploadingChange }:
   }
 
   const buttonCls =
-    "flex h-[50px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#EEE7FF] text-sm font-bold text-[#713EFF] hover:bg-[#E2D6FF]";
+    "flex h-[50px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-soft text-sm font-bold text-brand hover:bg-brand-tint";
 
   return (
     <div className="flex flex-col gap-3">
@@ -99,7 +99,7 @@ export default function CoverImageUpload({ value, onChange, onUploadingChange }:
           setDragging(false);
           if (!uploading) void upload(e.dataTransfer.files[0]);
         }}
-        className={`relative flex h-[250px] items-center justify-center overflow-hidden rounded-[20px] bg-[#EEE7FF] text-[#713EFF] ${dragging ? "ring-2 ring-[#713EFF]" : ""}`}
+        className={`relative flex h-[250px] items-center justify-center overflow-hidden rounded-[20px] bg-brand-soft text-brand ${dragging ? "ring-2 ring-brand" : ""}`}
       >
         {value ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -108,11 +108,11 @@ export default function CoverImageUpload({ value, onChange, onUploadingChange }:
           <label htmlFor={inputId} className="flex cursor-pointer flex-col items-center gap-2 px-6 text-center">
             <ImageIcon width={40} height={40} />
             <span className="text-sm font-bold">Upload a cover image</span>
-            <span className="text-xs text-[#79747F]">Drag a photo here or browse. JPG, PNG or WebP.</span>
+            <span className="text-xs text-ink-muted">Drag a photo here or browse. JPG, PNG or WebP.</span>
           </label>
         )}
         {uploading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/70 text-sm font-bold text-[#211E29]" aria-live="polite">
+          <div className="absolute inset-0 flex items-center justify-center bg-white/70 text-sm font-bold text-ink" aria-live="polite">
             Uploading…
           </div>
         )}
@@ -140,7 +140,7 @@ export default function CoverImageUpload({ value, onChange, onUploadingChange }:
               setError("");
               onChange("");
             }}
-            className="flex h-[50px] items-center justify-center gap-2 rounded-xl border border-[#E5E1E8] px-4 text-sm font-bold text-[#211E29] hover:border-[#713EFF] disabled:opacity-60"
+            className="flex h-[50px] items-center justify-center gap-2 rounded-xl border border-line px-4 text-sm font-bold text-ink hover:border-brand disabled:opacity-60"
           >
             <XIcon width={14} height={14} /> Remove
           </button>

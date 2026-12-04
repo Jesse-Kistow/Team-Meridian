@@ -63,7 +63,7 @@ export default async function AttendeeProfile({ user }: { user: User }) {
         <section className="flex flex-col gap-5">
           <div className="flex items-start justify-between">
             <h2 className="text-2xl font-extrabold leading-9 text-neutral-800">Your collection</h2>
-            <p className="text-xs font-bold leading-5 text-violet-600">
+            <p className="text-xs font-bold leading-5 text-brand">
               {earnedCount} of {badges.length} earned
             </p>
           </div>

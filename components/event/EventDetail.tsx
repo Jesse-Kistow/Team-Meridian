@@ -32,7 +32,7 @@ type Props = {
   ticketsHref?: string;
 };
 
-const card = "rounded-[20px] border border-[#E5E1E8] bg-white p-6 sm:p-7";
+const card = "rounded-[20px] border border-line bg-white p-6 sm:p-7";
 
 export default function EventDetail({ event, organizer, fromPriceCents, soldOut = false, backHref = "/events", backLabel = "Discover", ticketsHref }: Props) {
   const href = ticketsHref ?? `/events/${event.id}/checkout`;
@@ -41,7 +41,7 @@ export default function EventDetail({ event, organizer, fromPriceCents, soldOut 
   return (
     <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-7 px-4 py-8 sm:px-8 lg:px-16">
       <div className="flex items-center justify-between gap-4">
-        <Link href={backHref} className="text-[13px] text-[#79747F] hover:text-[#211E29]">
+        <Link href={backHref} className="text-[13px] text-ink-muted hover:text-ink">
           ← {backLabel} / {event.title}
         </Link>
         <ShareButton title={event.title} />
@@ -53,37 +53,37 @@ export default function EventDetail({ event, organizer, fromPriceCents, soldOut 
             // eslint-disable-next-line @next/next/no-img-element
             <img src={event.imageUrl} alt="" className="h-[260px] w-full rounded-[20px] object-cover sm:h-[420px]" />
           ) : (
-            <div className="h-[260px] w-full rounded-[20px] bg-gradient-to-br from-[#EEE7FF] to-[#B598FF] sm:h-[420px]" />
+            <div className="h-[260px] w-full rounded-[20px] bg-gradient-to-br from-brand-soft to-accent-soft sm:h-[420px]" />
           )}
 
           <div className="flex flex-col items-start gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[#EEE7FF] px-3 py-[7px] text-[11px] font-bold uppercase text-[#713EFF]">{event.category}</span>
+              <span className="rounded-full bg-brand-soft px-3 py-[7px] text-[11px] font-bold uppercase text-brand">{event.category}</span>
               <LiveBadge live={Boolean(event.live)} className="py-[7px] text-[11px]" />
             </div>
-            <h1 className="break-words text-4xl font-black uppercase leading-none text-[#211E29] sm:text-6xl">{event.title}</h1>
-            {event.tagline && <p className="text-lg text-[#79747F]">{event.tagline}</p>}
+            <h1 className="break-words text-4xl font-black uppercase leading-none text-ink sm:text-6xl">{event.title}</h1>
+            {event.tagline && <p className="text-lg text-ink-muted">{event.tagline}</p>}
           </div>
 
-          <hr className="border-[#E5E1E8]" />
+          <hr className="border-line" />
 
           <div className="flex flex-col gap-2.5">
-            {event.headline && <h2 className="text-2xl font-extrabold text-[#211E29]">{event.headline}</h2>}
-            <p className="whitespace-pre-line text-base leading-relaxed text-[#79747F]">{event.description}</p>
+            {event.headline && <h2 className="text-2xl font-extrabold text-ink">{event.headline}</h2>}
+            <p className="whitespace-pre-line text-base leading-relaxed text-ink-muted">{event.description}</p>
           </div>
         </div>
 
         <aside className="flex flex-col gap-6">
           <section className={`${card} flex flex-col gap-[22px]`}>
-            <h2 className="text-[22px] font-extrabold text-[#211E29]">{event.title}</h2>
+            <h2 className="text-[22px] font-extrabold text-ink">{event.title}</h2>
 
             <div className="flex items-center gap-3.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEE7FF] text-[#713EFF]">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
                 <CalendarIcon />
               </span>
               <div>
-                <p className="text-sm font-bold text-[#211E29]">{event.dateLabel}</p>
-                <p className="text-xs text-[#79747F]">
+                <p className="text-sm font-bold text-ink">{event.dateLabel}</p>
+                <p className="text-xs text-ink-muted">
                   {event.timeLabel}
                   {event.doorsLabel ? ` · ${event.doorsLabel}` : ""}
                 </p>
@@ -91,37 +91,37 @@ export default function EventDetail({ event, organizer, fromPriceCents, soldOut 
             </div>
 
             <div className="flex items-center gap-3.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEE7FF] text-[#713EFF]">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
                 <PinIcon />
               </span>
               <div>
-                <p className="text-sm font-bold text-[#211E29]">{event.venue}</p>
-                {event.address && <p className="text-xs text-[#79747F]">{event.address}</p>}
+                <p className="text-sm font-bold text-ink">{event.venue}</p>
+                {event.address && <p className="text-xs text-ink-muted">{event.address}</p>}
               </div>
             </div>
 
             {event.ageRestriction && (
               <>
-                <hr className="border-[#E5E1E8]" />
+                <hr className="border-line" />
                 <div className="flex items-center justify-between">
-                  <span className="text-[13px] text-[#79747F]">Age restriction</span>
-                  <span className="rounded-full bg-[#EFECE7] px-3 py-[7px] text-[11px] font-bold text-[#79747F]">{event.ageRestriction}</span>
+                  <span className="text-[13px] text-ink-muted">Age restriction</span>
+                  <span className="rounded-full bg-[#EFECE7] px-3 py-[7px] text-[11px] font-bold text-ink-muted">{event.ageRestriction}</span>
                 </div>
               </>
             )}
 
-            <hr className="border-[#E5E1E8]" />
+            <hr className="border-line" />
             <div className="flex flex-col gap-4">
-              <p className="text-[13px] text-[#79747F]">{soldOut ? "Status" : "Tickets from"}</p>
-              <p className="text-4xl font-extrabold text-[#211E29] sm:text-[44px]">
+              <p className="text-[13px] text-ink-muted">{soldOut ? "Status" : "Tickets from"}</p>
+              <p className="text-4xl font-extrabold text-ink sm:text-[44px]">
                 {fromPriceCents === null ? "Coming soon" : soldOut ? "Sold out" : fromPriceCents === 0 ? "Free" : formatMoney(fromPriceCents)}
               </p>
               {canBuy ? (
-                <Link href={href} className="flex h-[50px] items-center justify-center rounded-xl bg-[#713EFF] text-sm font-bold text-white hover:bg-[#5F2FE6]">
+                <Link href={href} className="flex h-[50px] items-center justify-center rounded-xl bg-brand text-sm font-bold text-white hover:bg-brand-hover">
                   Get tickets →
                 </Link>
               ) : (
-                <span aria-disabled className="flex h-[50px] items-center justify-center rounded-xl bg-[#E5E1E8] text-sm font-bold text-[#79747F]">
+                <span aria-disabled className="flex h-[50px] items-center justify-center rounded-xl bg-line text-sm font-bold text-ink-muted">
                   {soldOut ? "Sold out" : "Tickets not on sale yet"}
                 </span>
               )}
@@ -129,12 +129,12 @@ export default function EventDetail({ event, organizer, fromPriceCents, soldOut 
           </section>
 
           <section className={`${card} flex flex-col gap-[22px]`}>
-            <p className="text-xs uppercase text-[#79747F]">Brought to you by</p>
+            <p className="text-xs uppercase text-ink-muted">Brought to you by</p>
             <div className="flex items-center gap-3.5">
-              <span className="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full bg-[#EEE7FF] text-base font-bold text-[#713EFF]">{initials(organizer.name)}</span>
+              <span className="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full bg-brand-soft text-base font-bold text-brand">{initials(organizer.name)}</span>
               <div className="min-w-0">
-                <p className="truncate text-[15px] font-extrabold text-[#211E29]">{organizer.name}</p>
-                <p className="text-xs text-[#79747F]">
+                <p className="truncate text-[15px] font-extrabold text-ink">{organizer.name}</p>
+                <p className="text-xs text-ink-muted">
                   {[organizer.verified ? "Verified organizer" : null, organizer.eventCount != null ? `${organizer.eventCount} events` : null].filter(Boolean).join(" · ") || "Organizer"}
                 </p>
               </div>
