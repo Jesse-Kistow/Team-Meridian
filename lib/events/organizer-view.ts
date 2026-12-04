@@ -1,6 +1,7 @@
 // Pure helpers that turn database rows into the shapes the organizer screens
 // expect (see components/organizer/types.ts). No Prisma or Next imports, so
 // these are unit tested directly.
+import { canGoLive, isLive, wentLiveEarly } from "./live";
 import type { DailySales, EventStatus, EventSummary, OrganizerEventRow, TierRow } from "../../components/organizer/types";
 
 // Events don't store a time zone yet, so dates and times are shown in this one.
@@ -23,26 +24,7 @@ export function dayKey(d: Date, timeZone = DISPLAY_TIME_ZONE): string {
   return new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone }).format(d);
 }
 
-export type LiveFields = { status: EventStatus; startsAt: Date; endsAt: Date; wentLiveAt?: Date | null };
-
-/**
- * An event is live while it's published and happening: from its start time (or from
- * when the organizer pressed "Go live now", if that was earlier) until its end time.
- */
-export function isLive(event: LiveFields, now: Date): boolean {
-  if (event.status !== "PUBLISHED" || now >= event.endsAt) return false;
-  return event.startsAt <= now || (event.wentLiveAt != null && event.wentLiveAt <= now);
-}
-
-/** "Go live now" is offered for published events that haven't started or ended yet. */
-export function canGoLive(event: LiveFields, now: Date): boolean {
-  return event.status === "PUBLISHED" && now < event.endsAt && !isLive(event, now);
-}
-
-/** True when the event is live only because the organizer went live early, so it can be undone. */
-export function wentLiveEarly(event: LiveFields, now: Date): boolean {
-  return isLive(event, now) && event.startsAt > now;
-}
+export { canGoLive, isLive, wentLiveEarly, type LiveFields } from "./live";
 
 type TierCounts = { quantity: number; quantitySold: number };
 

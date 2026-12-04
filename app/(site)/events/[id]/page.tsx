@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import EventDetail from "@/components/event/EventDetail";
 import { prisma } from "@/lib/prisma";
 import { getPublishedEvent, longDate, remainingNow, time } from "@/lib/events/public";
+import { isLive } from "@/lib/events/live";
 
 async function EventContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -30,6 +31,7 @@ async function EventContent({ params }: { params: Promise<{ id: string }> }) {
         timeLabel: `${time(event.startsAt)} – ${time(event.endsAt)}`,
         venue: event.venue,
         address: event.city,
+        live: isLive(event, new Date()),
       }}
       organizer={{ name: event.organizer.organizationName ?? event.organizer.name, eventCount }}
       fromPriceCents={fromPriceCents}

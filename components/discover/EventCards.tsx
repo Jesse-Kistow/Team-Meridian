@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LiveBadge from "../LiveBadge";
 import ShareButton from "../event/ShareButton";
 import { formatMoney } from "../organizer/format";
 import type { EventCardData, FeaturedEvent } from "./types";
@@ -27,7 +28,10 @@ export function SpotlightCard({ event }: { event: FeaturedEvent }) {
       {/* The whole card is clickable; the share button sits above this link */}
       <Link href={eventHref(event.id)} aria-label={`Explore ${event.title}`} className="absolute inset-0 z-[1]" />
       <div className="relative z-10 flex items-start justify-between gap-4">
-        <span className="rounded-full bg-brand-soft px-3 py-[7px] text-[11px] font-bold uppercase text-brand">{event.tag ?? event.category ?? "Up next"}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-brand-soft px-3 py-[7px] text-[11px] font-bold uppercase text-brand">{event.tag ?? event.category ?? "Up next"}</span>
+          <LiveBadge live={Boolean(event.live)} className="py-[7px] text-[11px]" />
+        </div>
         <ShareButton
           title={event.title}
           path={eventHref(event.id)}
@@ -56,7 +60,10 @@ export function PickCard({ event }: { event: EventCardData }) {
     <Link href={eventHref(event.id)} className="group overflow-hidden rounded-[20px] border border-line bg-white transition-shadow hover:shadow-md">
       <Cover url={event.imageUrl} className="h-48 w-full rounded-[20px]" />
       <div className="flex flex-col gap-2 p-[22px]">
-        <p className="text-[11px] font-extrabold uppercase text-brand">{event.dateLabel}</p>
+        <p className="flex flex-wrap items-center gap-2 text-[11px] font-extrabold uppercase text-brand">
+          <LiveBadge live={Boolean(event.live)} />
+          {event.dateLabel}
+        </p>
         <div className="flex items-center justify-between gap-3">
           <h3 className="text-[21px] font-extrabold text-ink">{event.title}</h3>
           <span aria-hidden className="text-ink group-hover:text-brand">↗</span>
@@ -80,6 +87,7 @@ export function EventCard({ event }: { event: EventCardData }) {
           path={eventHref(event.id)}
           className="absolute left-3.5 top-3.5 z-10 flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-[7px] text-[11px] font-bold text-ink hover:text-brand [&_svg]:size-3.5"
         />
+        <LiveBadge live={Boolean(event.live)} className="absolute right-3.5 top-3.5 z-10 py-[7px] text-[11px]" />
       </div>
       <div className="flex flex-1 flex-col gap-2.5 px-5 py-[22px]">
         <p className="text-[10px] font-bold uppercase text-brand">{event.dateLabel}</p>
@@ -118,7 +126,10 @@ export function FreeEventCard({ event, index }: { event: EventCardData; index: n
         ) : (
           <span className="text-[11px] font-bold text-ink">{event.dateLabel}</span>
         )}
-        <span className="text-[10px] font-bold text-[#346245]">FREE ENTRY</span>
+        <span className="flex items-center gap-2 text-[10px] font-bold text-[#346245]">
+          <LiveBadge live={Boolean(event.live)} />
+          FREE ENTRY
+        </span>
       </div>
       <div className="flex flex-col gap-2">
         {event.category && <p className="text-[10px] font-bold uppercase text-brand">{event.category}</p>}
