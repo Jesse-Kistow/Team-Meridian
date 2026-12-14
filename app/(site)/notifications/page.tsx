@@ -7,11 +7,12 @@ import { getCurrentDbUser } from "@/lib/current-user";
 import SettingsShell from "@/components/settings/SettingsShell";
 import SettingsForm from "@/components/settings/SettingsForm";
 import { markAllRead } from "./_actions";
+import { DEFAULT_TIME_ZONE } from "@/lib/location/caribbean";
 
 export const metadata = { title: "Notifications" };
 
 const when = (d: Date) =>
-  d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
+  d.toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: DEFAULT_TIME_ZONE });
 
 async function Inbox() {
   const me = await getCurrentDbUser();

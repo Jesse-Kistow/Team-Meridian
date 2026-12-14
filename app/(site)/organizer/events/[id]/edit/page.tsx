@@ -19,6 +19,7 @@ async function EditEvent({ params }: { params: Promise<{ id: string }> }) {
       category: true,
       venue: true,
       city: true,
+      country: true,
       imageUrl: true,
       startsAt: true,
       endsAt: true,

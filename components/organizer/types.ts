@@ -36,6 +36,7 @@ export type EventFormValues = {
   endTime: string; // HH:mm
   venue: string;
   city: string;
+  country: string; // ISO code, e.g. "TT"
   imageUrl: string;
   rewardBadges: boolean;
   tiers: TierInput[];
@@ -48,6 +49,7 @@ export type EventPayload = {
   category: string;
   venue: string;
   city: string;
+  country: string; // ISO code, e.g. "TT"
   imageUrl: string | null;
   startsAt: string; // ISO string
   endsAt: string; // ISO string
@@ -67,7 +69,7 @@ export type ScanResult =
 export type OrganizerEventRow = {
   id: string;
   title: string;
-  venueLabel: string; // e.g. "The Glasshouse · Brooklyn, NY"
+  venueLabel: string; // e.g. "Queen's Park Savannah · Port of Spain · Trinidad and Tobago"
   dateLabel: string; // e.g. "Oct 23, 2026"
   timeLabel: string; // e.g. "7:00 PM"
   status: EventStatus;

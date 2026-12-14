@@ -6,6 +6,7 @@ import { getCurrentDbUser } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 import { dayLabel, shortTicketCode, timeLabel } from "@/lib/tickets/display";
 import { showsQr, ticketState } from "@/lib/tickets/ticket-detail";
+import { countryName, timeZoneForCountry } from "@/lib/location/caribbean";
 
 // US-601 / US-603: one ticket (and the others bought with it) with its QR code.
 // Owner only: someone else's ticket id looks the same as a missing one (404).
@@ -30,7 +31,7 @@ async function TicketContent({ params }: { params: Promise<{ id: string }> }) {
       status: true,
       order: { select: { status: true } },
       tier: { select: { name: true } },
-      event: { select: { id: true, title: true, venue: true, city: true, imageUrl: true, startsAt: true, endsAt: true, status: true } },
+      event: { select: { id: true, title: true, venue: true, city: true, country: true, imageUrl: true, startsAt: true, endsAt: true, status: true } },
     },
   });
   tickets.sort((a, b) => Number(b.id === id) - Number(a.id === id));
@@ -58,10 +59,10 @@ async function TicketContent({ params }: { params: Promise<{ id: string }> }) {
       data={{
         eventId: event.id,
         eventTitle: event.title,
-        dateLabel: dayLabel(event.startsAt),
-        timeLabel: `${timeLabel(event.startsAt)} – ${timeLabel(event.endsAt)}`,
+        dateLabel: dayLabel(event.startsAt, timeZoneForCountry(event.country)),
+        timeLabel: `${timeLabel(event.startsAt, timeZoneForCountry(event.country))} – ${timeLabel(event.endsAt, timeZoneForCountry(event.country))}`,
         venue: event.venue,
-        city: event.city,
+        city: `${event.city}, ${countryName(event.country)}`,
         imageUrl: event.imageUrl,
         tierName: tier.name,
         holderName: me.name,

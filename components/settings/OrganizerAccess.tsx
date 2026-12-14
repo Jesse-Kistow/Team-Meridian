@@ -85,7 +85,7 @@ export default async function OrganizerAccess({ user }: Props) {
             <TextField
               name="eventTypes"
               label="What events will you host?"
-              hint="For example: monthly jazz nights at a 200-person venue in Brooklyn."
+              hint="For example: monthly soca fetes at a 200-person venue in Port of Spain."
               multiline
               required
               maxLength={1000}

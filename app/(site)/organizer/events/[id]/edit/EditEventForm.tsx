@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore, useTransition } from "react";
 import CreateEventForm from "@/components/organizer/CreateEventForm";
 import type { EventFormValues, EventPayload } from "@/components/organizer/types";
 import { toFormDateTime } from "@/lib/events/edit";
+import { timeZoneForCountry } from "@/lib/location/caribbean";
 import { updateEventDraft, updateEventPublish, type UpdateEventResult } from "./_actions";
 
 export type EditableEvent = {
@@ -13,6 +14,7 @@ export type EditableEvent = {
   category: string;
   venue: string;
   city: string;
+  country: string;
   imageUrl: string | null;
   startsAt: string; // ISO
   endsAt: string; // ISO
@@ -27,8 +29,7 @@ const subscribe = () => () => {};
 export default function EditEventForm({ event, eyebrow }: { event: EditableEvent; eyebrow?: string }) {
   const [pending, startTransition] = useTransition();
   const [serverErrors, setServerErrors] = useState<string[]>([]);
-  // The form's date and time fields are in the organizer's own time zone, which only the
-  // browser knows. So the form renders after hydration, never with the server's zone.
+  // The form is a client-only island (cover upload, tier editing), so it renders after hydration.
   const isClient = useSyncExternalStore(subscribe, () => true, () => false);
 
   // On success the action redirects to the dashboard, so it only returns on failure
@@ -47,8 +48,9 @@ export default function EditEventForm({ event, eyebrow }: { event: EditableEvent
     category: event.category,
     venue: event.venue,
     city: event.city,
+    country: event.country,
     imageUrl: event.imageUrl ?? "",
-    ...toFormDateTime(new Date(event.startsAt), new Date(event.endsAt)),
+    ...toFormDateTime(new Date(event.startsAt), new Date(event.endsAt), timeZoneForCountry(event.country)),
     rewardBadges: true, // not stored yet (no column)
     tiers: event.tiers.map((t) => ({
       key: t.id,

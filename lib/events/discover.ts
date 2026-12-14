@@ -2,8 +2,10 @@
 import type { CategoryPill, EventCardData } from "../../components/discover/types";
 import { isLive } from "./live";
 
-// Same zone as lib/events/public.ts: events don't store a time zone yet.
-const DISPLAY_TIME_ZONE = "America/New_York";
+import { DEFAULT_TIME_ZONE, caribbeanCountry, countryName, timeZoneForCountry } from "../location/caribbean";
+
+// Date filters ("Tonight", "This weekend") use this zone unless the page passes the viewer's country's.
+const DISPLAY_TIME_ZONE = DEFAULT_TIME_ZONE;
 
 /** "SAT, OCT 24 · 2 PM" (minutes only when not on the hour). */
 export function cardDateLabel(d: Date, timeZone = DISPLAY_TIME_ZONE): string {
@@ -31,6 +33,7 @@ export type DiscoverRecord = {
   title: string;
   venue: string;
   city: string;
+  country?: string;
   imageUrl: string | null;
   startsAt: Date;
   endsAt?: Date;
@@ -43,13 +46,15 @@ export const fromPriceCents = (tiers: { priceCents: number }[]) =>
   tiers.length ? Math.min(...tiers.map((t) => t.priceCents)) : null;
 
 /** Discover only lists published events, so `now` alone decides whether a card shows LIVE. */
-export function toEventCard(e: DiscoverRecord, now?: Date, timeZone = DISPLAY_TIME_ZONE): EventCardData {
+/** Dates on the card are on the clocks of the event's country. */
+export function toEventCard(e: DiscoverRecord, now?: Date, timeZone = timeZoneForCountry(e.country)): EventCardData {
   const live = Boolean(now && e.endsAt && isLive({ status: "PUBLISHED", startsAt: e.startsAt, endsAt: e.endsAt, wentLiveAt: e.wentLiveAt }, now));
   return {
     id: e.id,
     title: e.title,
     dateLabel: cardDateLabel(e.startsAt, timeZone),
-    locationLabel: e.venue,
+    // With every Caribbean country on one list, the card says which one
+    locationLabel: e.country ? `${e.venue} · ${countryName(e.country)}` : e.venue,
     fromPriceCents: fromPriceCents(e.tiers),
     imageUrl: e.imageUrl,
     ...(e.category ? { category: e.category.trim() } : {}),
@@ -209,6 +214,7 @@ export type DiscoverFilters = {
   when: WhenFilter;
   price: PriceFilter;
   city: string;
+  country: string; // ISO code from the "More filters" country picker
   view: "" | "all";
 };
 
@@ -220,17 +226,18 @@ export function parseDiscoverFilters(params: Record<string, string | string[] | 
     when: parseWhen(firstParam(params.when)),
     price: parsePrice(firstParam(params.price)),
     city: firstParam(params.city),
+    country: caribbeanCountry(firstParam(params.country))?.code ?? "",
     view: firstParam(params.view) === "all" ? "all" : "",
   };
 }
 
 /** True when the page should show a results list instead of the editorial home. */
-export const isFiltered = (f: DiscoverFilters) => Boolean(f.q || f.category || f.topic || f.when || f.price || f.city || f.view);
+export const isFiltered = (f: DiscoverFilters) => Boolean(f.q || f.category || f.topic || f.when || f.price || f.city || f.country || f.view);
 
 /** Builds a /events URL from the current filters plus changes; empty values are dropped. */
 export function discoverHref(current: Partial<DiscoverFilters>, changes: Partial<DiscoverFilters> = {}, basePath = "/events"): string {
   const merged = { ...current, ...changes };
-  const order: (keyof DiscoverFilters)[] = ["q", "category", "topic", "when", "price", "city", "view"];
+  const order: (keyof DiscoverFilters)[] = ["q", "category", "topic", "when", "price", "city", "country", "view"];
   const qs = new URLSearchParams();
   for (const k of order) {
     const v = merged[k];

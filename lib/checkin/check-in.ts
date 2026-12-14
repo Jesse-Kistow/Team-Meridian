@@ -14,7 +14,7 @@ export type TicketRef = { code: string } | { ticketId: string };
 export async function getOwnedEvent(eventId: string, organizerId: string) {
   return prisma.event.findFirst({
     where: { id: eventId, organizerId },
-    select: { id: true, title: true, venue: true, imageUrl: true, startsAt: true, endsAt: true, status: true, wentLiveAt: true },
+    select: { id: true, title: true, venue: true, country: true, imageUrl: true, startsAt: true, endsAt: true, status: true, wentLiveAt: true },
   });
 }
 
@@ -30,7 +30,7 @@ export async function getStaffEvent(eventId: string, email: string) {
       status: "PUBLISHED",
       organizer: { teamMembers: { some: { email: email.toLowerCase() } } },
     },
-    select: { id: true, title: true, venue: true, imageUrl: true, startsAt: true, endsAt: true, status: true, wentLiveAt: true },
+    select: { id: true, title: true, venue: true, country: true, imageUrl: true, startsAt: true, endsAt: true, status: true, wentLiveAt: true },
   });
 }
 
@@ -49,6 +49,7 @@ export async function getStaffEvents(email: string, now = new Date()) {
       id: true,
       title: true,
       venue: true,
+      country: true,
       startsAt: true,
       endsAt: true,
       status: true,

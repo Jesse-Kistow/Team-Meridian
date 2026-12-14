@@ -2,7 +2,7 @@ export type UpcomingTicket = {
   id: string;
   eventTitle: string;
   dateLabel: string; // "Fri, Oct 23, 2026 · 7:00 PM"
-  locationLabel: string; // "The Glasshouse, Brooklyn"
+  locationLabel: string; // "Queen's Park Savannah, Port of Spain"
   imageUrl: string | null;
   status: "CONFIRMED" | "CANCELLED";
   live: boolean; // the event is happening right now: show the red LIVE badge
@@ -18,7 +18,7 @@ export type PastTicket = {
   month: string; // "OCT"
   day: string; // "04"
   title: string;
-  locationLabel: string; // "Williamsburg, Brooklyn"
+  locationLabel: string; // "Emancipation Park, Kingston"
   dateLabel: string; // "Sun, Oct 4, 2026"
   timeLabel: string; // "6:00 PM · 1 ticket"
   outcome: "ATTENDED" | "MISSED" | "CANCELLED";

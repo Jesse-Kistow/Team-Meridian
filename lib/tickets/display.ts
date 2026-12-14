@@ -1,7 +1,9 @@
 // Shared display helpers for tickets. Pure, no Prisma or Next imports.
 
-// Events don't store a time zone yet, so all labels use this one (same as the organizer screens).
-export const DISPLAY_TIME_ZONE = "America/New_York";
+import { DEFAULT_TIME_ZONE } from "../location/caribbean";
+
+// Event dates use the event's country's zone; this is the fallback (badges, check-in times).
+export const DISPLAY_TIME_ZONE = DEFAULT_TIME_ZONE;
 
 /**
  * Short code printed on a ticket, e.g. "EA-K3J9QZ". Built from the ticket's row id,

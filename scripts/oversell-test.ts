@@ -40,6 +40,7 @@ async function setup() {
       category: "Music",
       venue: "Test Hall",
       city: "Testville",
+      country: "TT",
       startsAt,
       endsAt: new Date(startsAt.getTime() + 3 * 3600_000),
       status: "PUBLISHED",

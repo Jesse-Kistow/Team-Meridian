@@ -7,6 +7,7 @@ import CoverImageUpload from "./CoverImageUpload";
 import { formatMoney } from "./format";
 import type { EventFormValues, EventPayload, TierInput } from "./types";
 import { EVENT_CATEGORIES, OTHER_CATEGORY, categoryChoice, categoryFromChoice } from "@/lib/events/categories";
+import { CARIBBEAN_COUNTRIES, caribbeanCountry, zoneAbbreviation, zonedDateTime } from "@/lib/location/caribbean";
 
 type Props = {
   /** Pre-fill when editing an existing event. Leave out for a blank form. */
@@ -48,6 +49,7 @@ const blank: EventFormValues = {
   endTime: "",
   venue: "",
   city: "",
+  country: "",
   imageUrl: "",
   rewardBadges: true,
   tiers: [],
@@ -78,15 +80,19 @@ export function buildPayload(v: EventFormValues): { payload?: EventPayload; erro
   if (!v.category.trim()) errors.push("Pick a category, or choose Other and type your own.");
   if (!v.venue.trim()) errors.push("Venue is required.");
   if (!v.city.trim()) errors.push("City is required.");
+  const country = caribbeanCountry(v.country);
+  if (!country) errors.push("Choose the country the event is in.");
   if (!v.date || !v.startTime || !v.endTime) errors.push("Date, start time and end time are required.");
 
   let startsAt: Date | null = null;
   let endsAt: Date | null = null;
-  if (v.date && v.startTime && v.endTime) {
-    startsAt = new Date(`${v.date}T${v.startTime}`);
-    endsAt = new Date(`${v.date}T${v.endTime}`);
+  if (v.date && v.startTime && v.endTime && country) {
+    // The times are what the clocks say where the event happens, wherever the organizer is now
+    startsAt = zonedDateTime(v.date, v.startTime, country.timeZone);
+    endsAt = zonedDateTime(v.date, v.endTime, country.timeZone);
+    if (!startsAt || !endsAt) errors.push("Date, start time and end time are required.");
     // An end time earlier than the start is treated as "after midnight".
-    if (endsAt <= startsAt) endsAt = new Date(endsAt.getTime() + 24 * 60 * 60 * 1000);
+    else if (endsAt <= startsAt) endsAt = new Date(endsAt.getTime() + 24 * 60 * 60 * 1000);
   }
 
   const tiers: EventPayload["tiers"] = [];
@@ -99,7 +105,7 @@ export function buildPayload(v: EventFormValues): { payload?: EventPayload; erro
     else tiers.push({ ...(t.id ? { id: t.id } : {}), name: t.name.trim(), priceCents: Math.round(price * 100), quantity: qty });
   });
 
-  if (errors.length || !startsAt || !endsAt) return { errors };
+  if (errors.length || !startsAt || !endsAt || !country) return { errors };
   return {
     errors,
     payload: {
@@ -108,6 +114,7 @@ export function buildPayload(v: EventFormValues): { payload?: EventPayload; erro
       category: v.category.trim(),
       venue: v.venue.trim(),
       city: v.city.trim(),
+      country: country.code,
       imageUrl: v.imageUrl.trim() || null,
       startsAt: startsAt.toISOString(),
       endsAt: endsAt.toISOString(),
@@ -271,7 +278,33 @@ export default function CreateEventForm({
                 />
               )}
             </Field>
+            <Field label="Country" htmlFor="country">
+              <div className="relative">
+                <select
+                  id="country"
+                  required
+                  className={`${inputCls} appearance-none pr-10 ${values.country ? "" : "text-ink-muted"}`}
+                  value={values.country}
+                  onChange={(e) => set("country", e.target.value)}
+                >
+                  <option value="" disabled>
+                    Choose a country
+                  </option>
+                  {CARIBBEAN_COUNTRIES.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDownIcon width={16} height={16} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-ink-muted" />
+              </div>
+            </Field>
             <div className="grid gap-5 sm:grid-cols-3">
+              <p className="-mb-2 text-xs text-ink-muted sm:col-span-3">
+                {values.country
+                  ? `Times are local to ${caribbeanCountry(values.country)?.name} (${zoneAbbreviation(values.country)}).`
+                  : "Times are local to the event's country."}
+              </p>
               <Field label="Date" htmlFor="date">
                 <input id="date" type="date" className={inputCls} value={values.date} onChange={(e) => set("date", e.target.value)} />
               </Field>
@@ -284,10 +317,10 @@ export default function CreateEventForm({
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <Field label="Venue" htmlFor="venue">
-                <input id="venue" className={inputCls} value={values.venue} onChange={(e) => set("venue", e.target.value)} placeholder="The Glasshouse" />
+                <input id="venue" className={inputCls} value={values.venue} onChange={(e) => set("venue", e.target.value)} placeholder="Queen's Park Savannah" />
               </Field>
-              <Field label="City" htmlFor="city">
-                <input id="city" className={inputCls} value={values.city} onChange={(e) => set("city", e.target.value)} placeholder="Brooklyn, NY" />
+              <Field label="City or town" htmlFor="city">
+                <input id="city" className={inputCls} value={values.city} onChange={(e) => set("city", e.target.value)} placeholder="Port of Spain" />
               </Field>
             </div>
           </section>
