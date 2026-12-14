@@ -8,7 +8,7 @@ import { deleteEvent, getDeleteImpact, goLiveNow, setEventMuted, setEventPinned,
 // US-205: lists only the signed-in organizer's events, newest first.
 async function MyEvents() {
   const organizer = await getCurrentOrganizer();
-  if (!organizer) redirect("/");
+  if (!organizer) redirect("/profile");
 
   // Render per request: the LIVE badges depend on the current time
   await connection();

@@ -7,11 +7,17 @@ import type { AttendeeMatch } from "@/lib/checkin/check-in";
 import QrScanner from "./QrScanner";
 import { checkInTicket, checkInTicketById, searchAttendees, type CheckInResponse } from "./_actions";
 
-type Props = { event: EventSummary; sold: number; checkedIn: number };
+type Props = {
+  event: EventSummary;
+  sold: number;
+  checkedIn: number;
+  /** Door staff (Team & permissions) get a different way back and no organizer links. */
+  staff?: boolean;
+};
 
 const statusLabel: Record<AttendeeMatch["status"], string> = { VALID: "Not checked in", USED: "Checked in", CANCELLED: "Cancelled" };
 
-export default function CheckInClient({ event, sold, checkedIn: initialCheckedIn }: Props) {
+export default function CheckInClient({ event, sold, checkedIn: initialCheckedIn, staff = false }: Props) {
   const [result, setResult] = useState<ScanResult | null>(null);
   const [checkedIn, setCheckedIn] = useState(initialCheckedIn);
   const [matches, setMatches] = useState<AttendeeMatch[] | null>(null);
@@ -72,7 +78,8 @@ export default function CheckInClient({ event, sold, checkedIn: initialCheckedIn
           setError(null);
         }}
         onManualSearch={onManualSearch}
-        backHref={`/organizer/events/${event.id}`}
+        backHref={staff ? "/staff" : `/organizer/events/${event.id}`}
+        backLabel={staff ? `Door staff / ${event.title} / Door check-in` : undefined}
         locationLabel={event.locationLabel}
       />
 

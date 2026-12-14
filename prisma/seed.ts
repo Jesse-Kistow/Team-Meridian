@@ -194,29 +194,33 @@ async function findUserByEmail(email: string | undefined, label: string) {
   return user;
 }
 
+const VERIFIED_AT = new Date("2026-01-01T00:00:00Z");
+
 async function main() {
   // 1. Fake organizers (not real Clerk accounts, they only own events)
   const seedA = await prisma.user.upsert({
     where: { id: "seed_org_a" },
-    update: {},
+    update: { organizerVerifiedAt: VERIFIED_AT },
     create: {
       id: "seed_org_a",
       clerkId: "seed_clerk_org_a",
       name: "Northside Events",
       email: "seed-org-a@example.test",
       role: "ORGANIZER",
+      organizerVerifiedAt: VERIFIED_AT,
       organizationName: "Northside Events Co.",
     },
   });
   const seedB = await prisma.user.upsert({
     where: { id: "seed_org_b" },
-    update: {},
+    update: { organizerVerifiedAt: VERIFIED_AT },
     create: {
       id: "seed_org_b",
       clerkId: "seed_clerk_org_b",
       name: "Peach City Collective",
       email: "seed-org-b@example.test",
       role: "ORGANIZER",
+      organizerVerifiedAt: VERIFIED_AT,
       organizationName: "Peach City Collective",
     },
   });
@@ -230,6 +234,10 @@ async function main() {
       where: { id: realOrganizer.id },
       data: { organizationName: "Team Meridian Events" },
     });
+  }
+  // Organizers must be verified before they can use organizer pages: verify your test organizer
+  if (realOrganizer && !realOrganizer.organizerVerifiedAt) {
+    await prisma.user.update({ where: { id: realOrganizer.id }, data: { organizerVerifiedAt: VERIFIED_AT } });
   }
 
   const organizerFor = (who: EventSeed["organizer"]) =>

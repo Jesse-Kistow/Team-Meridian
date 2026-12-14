@@ -21,6 +21,8 @@ type Props = {
   /** Manual lookup by attendee name, email or ticket code. */
   onManualSearch?: (query: string) => void | Promise<void>;
   backHref?: string;
+  /** The breadcrumb text after the arrow. */
+  backLabel?: string;
   settingsHref?: string;
   locationLabel?: string;
 };
@@ -106,6 +108,7 @@ export default function CheckInScreen({
   onScanNext,
   onManualSearch,
   backHref = "/organizer/events",
+  backLabel,
   settingsHref,
   locationLabel = "Main entrance",
 }: Props) {
@@ -117,12 +120,12 @@ export default function CheckInScreen({
   return (
     <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-7 px-4 py-8 sm:px-8 lg:px-16">
       <Link href={backHref} className="text-[13px] text-ink-muted hover:text-ink">
-        ← Ticket &amp; event management / {event.title} / Door check-in
+        ← {backLabel ?? `Ticket & event management / ${event.title} / Door check-in`}
       </Link>
 
       <div className="flex flex-wrap items-center justify-between gap-6">
         <div className="flex flex-col gap-2.5">
-          <p className="text-[11px] font-extrabold tracking-wide text-brand">ORGANIZER WORKFLOW / {event.isLive ? "LIVE EVENT" : "CHECK-IN"}</p>
+          <p className="text-[11px] font-extrabold tracking-wide text-brand">{backLabel ? "DOOR STAFF" : "ORGANIZER WORKFLOW"} / {event.isLive ? "LIVE EVENT" : "CHECK-IN"}</p>
           <h1 className="text-3xl font-extrabold text-ink sm:text-4xl">{event.title} check-in</h1>
         </div>
         {settingsHref && (

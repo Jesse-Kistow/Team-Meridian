@@ -21,7 +21,14 @@ type Props = {
     ageRestriction?: string | null; // "21+"
     live?: boolean; // happening right now: show the red LIVE badge
   };
-  organizer: { name: string; verified?: boolean; eventCount?: number };
+  organizer: {
+    name: string;
+    verified?: boolean;
+    eventCount?: number;
+    bio?: string | null;
+    website?: string | null;
+    contactEmail?: string | null;
+  };
   /** Lowest tier price in cents, or null if no tiers. */
   fromPriceCents: number | null;
   /** True when every tier is sold out. */
@@ -139,6 +146,27 @@ export default function EventDetail({ event, organizer, fromPriceCents, soldOut 
                 </p>
               </div>
             </div>
+            {organizer.bio && <p className="whitespace-pre-line text-sm leading-6 text-ink">{organizer.bio}</p>}
+            {(organizer.website || organizer.contactEmail) && (
+              <ul className="flex flex-col gap-1.5 text-sm">
+                {organizer.website && (
+                  <li>
+                    <a href={organizer.website} target="_blank" rel="noopener noreferrer nofollow" className="font-semibold text-brand underline underline-offset-2">
+                      {organizer.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                      <span className="sr-only"> (organizer website, opens in a new tab)</span>
+                    </a>
+                  </li>
+                )}
+                {organizer.contactEmail && (
+                  <li>
+                    <a href={`mailto:${organizer.contactEmail}`} className="font-semibold text-brand underline underline-offset-2">
+                      <span className="sr-only">Email the organizer: </span>
+                      {organizer.contactEmail}
+                    </a>
+                  </li>
+                )}
+              </ul>
+            )}
           </section>
         </aside>
       </div>

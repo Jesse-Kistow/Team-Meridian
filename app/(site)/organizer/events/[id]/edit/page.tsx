@@ -7,7 +7,7 @@ import EditEventForm from "./EditEventForm";
 // US-202 / US-204: edit an event you own. Other organizers get a 404.
 async function EditEvent({ params }: { params: Promise<{ id: string }> }) {
   const organizer = await getCurrentOrganizer();
-  if (!organizer) redirect("/");
+  if (!organizer) redirect("/profile");
 
   const { id } = await params;
   const event = await prisma.event.findFirst({

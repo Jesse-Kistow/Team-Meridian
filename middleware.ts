@@ -8,6 +8,9 @@ const isSignedInRoute = createRouteMatcher([
   "/profile(.*)",
   "/checkout(.*)",
   "/events/(.*)/checkout",
+  "/notifications(.*)",
+  "/staff(.*)",
+  "/admin(.*)",
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
@@ -31,11 +34,15 @@ export default clerkMiddleware(async (auth, req) => {
     return NextResponse.redirect(new URL("/onboarding", req.url));
   }
 
-  // Organizer-only pages: logged-out users go to sign-in, attendees go home
+  // Organizer-only pages: logged-out users go to sign-in. Everyone else who isn't acting as a
+  // verified organizer goes to their profile, where they can request access or switch roles.
+  // Only the server sets these claims (role switching checks verification first), and every
+  // organizer page and action checks the database again (getCurrentOrganizer).
   if (isOrganizerRoute(req)) {
     await auth.protect();
-    if (sessionClaims?.metadata?.role !== "ORGANIZER") {
-      return NextResponse.redirect(new URL("/", req.url));
+    const metadata = sessionClaims?.metadata;
+    if (metadata?.role !== "ORGANIZER" || metadata.organizerVerified === false) {
+      return NextResponse.redirect(new URL("/profile", req.url));
     }
   }
 

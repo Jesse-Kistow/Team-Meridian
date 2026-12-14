@@ -154,7 +154,11 @@ export async function markOrderPaid(orderId: string): Promise<MarkPaidResult> {
     return await prisma.$transaction(async (tx) => {
       const order = await tx.order.findUnique({
         where: { id: orderId },
-        include: { items: true, event: { select: { title: true, status: true } } },
+        include: {
+          items: true,
+          user: { select: { name: true, notifyOrderUpdates: true } },
+          event: { select: { id: true, title: true, status: true, organizerId: true, organizer: { select: { notifySalesAlerts: true } } } },
+        },
       });
       if (!order) return "not_found";
       if (order.status === "PAID") return "already_paid";
@@ -193,15 +197,30 @@ export async function markOrderPaid(orderId: string): Promise<MarkPaidResult> {
       });
 
       const count = order.items.reduce((sum, item) => sum + item.quantity, 0);
-      await tx.notification.create({
-        data: {
-          userId: order.userId,
-          type: "ORDER_CONFIRMED",
-          title: `You're going to ${order.event.title}`,
-          body: `${count} ticket${count === 1 ? "" : "s"} confirmed.`,
-          href: "/my-tickets",
-        },
-      });
+      const tickets = `${count} ticket${count === 1 ? "" : "s"}`;
+      // Each person chose which notifications they want (Account settings → Notifications)
+      if (order.user.notifyOrderUpdates) {
+        await tx.notification.create({
+          data: {
+            userId: order.userId,
+            type: "ORDER_CONFIRMED",
+            title: `You're going to ${order.event.title}`,
+            body: `${tickets} confirmed.`,
+            href: "/my-tickets",
+          },
+        });
+      }
+      if (order.event.organizer.notifySalesAlerts && order.event.organizerId !== order.userId) {
+        await tx.notification.create({
+          data: {
+            userId: order.event.organizerId,
+            type: "GENERAL",
+            title: `New sale: ${tickets} for ${order.event.title}`,
+            body: `${order.user.name} bought ${tickets}.`,
+            href: `/organizer/events/${order.event.id}`,
+          },
+        });
+      }
       return "paid";
     });
   } catch (error) {

@@ -7,6 +7,7 @@ import { dayLabel } from "@/lib/tickets/display";
 import BadgeCard from "./BadgeCard";
 import ProfileHeader from "./ProfileHeader";
 import SettingsCard, { type SettingsItem } from "./SettingsCard";
+import RoleSwitcher from "@/components/RoleSwitcher";
 
 const BADGE_ICONS: Record<BadgeKey, ReactNode> = {
   "first-event": <TicketIcon className="size-7" />,
@@ -16,11 +17,12 @@ const BADGE_ICONS: Record<BadgeKey, ReactNode> = {
 };
 
 const SETTINGS: SettingsItem[] = [
-  { title: "Profile details", description: "Name, account role and attendee info", action: "editProfile" },
-  { title: "Notifications", description: "Event reminders and badge updates" },
-  { title: "Privacy", description: "Manage visibility and sharing" },
-  { title: "Help & support", description: "FAQs and attendee assistance" },
+  { title: "Profile details", description: "Name, account role and attendee info", href: "/profile/settings/details" },
+  { title: "Notifications", description: "Event reminders and badge updates", href: "/profile/settings/notifications" },
+  { title: "Privacy", description: "Manage visibility and sharing", href: "/profile/settings/privacy" },
+  { title: "Help & support", description: "FAQs and attendee assistance", href: "/profile/settings/help" },
 ];
+const STAFF_ITEM: SettingsItem = { title: "Door staff", description: "Check people in at events you're on the team for", href: "/staff" };
 
 export default async function AttendeeProfile({ user }: { user: User }) {
   // Real data: how many events this user has been checked in to (0 until Sprint 7)
@@ -29,6 +31,8 @@ export default async function AttendeeProfile({ user }: { user: User }) {
   });
 
   // US-903: badge definitions with the date this user earned each one (awarded at check-in)
+  const isStaff = (await prisma.teamMember.count({ where: { email: user.email.toLowerCase() } })) > 0;
+
   const awards = await prisma.userBadge.findMany({
     where: { userId: user.id },
     select: { awardedAt: true, badge: { select: { key: true } } },
@@ -57,6 +61,7 @@ export default async function AttendeeProfile({ user }: { user: User }) {
         name={user.name}
         tagline={tagline}
         accountLabel="Attendee account"
+        actions={user.organizerVerifiedAt ? <RoleSwitcher current="ATTENDEE" /> : undefined}
       />
 
       <div className="grid items-start gap-9 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -74,7 +79,7 @@ export default async function AttendeeProfile({ user }: { user: User }) {
           </div>
         </section>
 
-        <SettingsCard items={SETTINGS} name={user.name} />
+        <SettingsCard items={isStaff ? [...SETTINGS, STAFF_ITEM] : SETTINGS} />
       </div>
     </div>
   );

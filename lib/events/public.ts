@@ -22,7 +22,18 @@ export async function getPublishedEvent(id: string) {
     where: { id, status: "PUBLISHED" },
     include: {
       tiers: { orderBy: { priceCents: "asc" } },
-      organizer: { select: { id: true, name: true, organizationName: true } },
+      organizer: {
+        select: {
+          id: true,
+          name: true,
+          organizationName: true,
+          organizerVerifiedAt: true,
+          bio: true,
+          website: true,
+          publicContactEmail: true,
+          showContactOnEvents: true,
+        },
+      },
     },
   });
 }

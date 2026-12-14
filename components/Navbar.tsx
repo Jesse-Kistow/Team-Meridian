@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ComponentType } from "react";
 import { useClerk, useUser } from "@clerk/nextjs";
 import { initialsOf } from "@/lib/initials";
+import RoleSwitcher from "@/components/RoleSwitcher";
 import {
   BellIcon,
   CalendarIcon,
@@ -40,7 +41,8 @@ export default function Navbar() {
   const { signOut } = useClerk();
   const { isLoaded, isSignedIn, user } = useUser();
 
-  const role = user?.publicMetadata?.role;
+  const role = user?.publicMetadata?.role === "ORGANIZER" ? "ORGANIZER" : "ATTENDEE";
+  const canSwitch = user?.publicMetadata?.organizerVerified === true;
   const links = !isSignedIn
     ? [DISCOVER]
     : role === "ORGANIZER"
@@ -56,7 +58,7 @@ export default function Navbar() {
   return (
     <header className="grid h-20 grid-cols-[1fr_auto_1fr] items-center border-b border-zinc-200 bg-stone-100 px-6 lg:px-16">
       {/* Left: logo */}
-      <Link href="/" className="flex items-center gap-3 justify-self-start">
+      <Link href="/" aria-label="LYME home" className="flex items-center gap-3 justify-self-start">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/lyme-logo.svg" alt="" width={36} height={36} className="size-9" />
         <span className="hidden text-base font-black tracking-wide text-brand sm:block">
@@ -76,7 +78,7 @@ export default function Navbar() {
               className={`flex h-11 items-center gap-2.5 rounded-xl px-4 text-sm transition-colors md:px-5 ${
                 active
                   ? "bg-brand-soft font-bold text-brand"
-                  : "font-medium text-zinc-500 hover:bg-stone-200"
+                  : "font-medium text-zinc-600 hover:bg-stone-200"
               }`}
             >
               <Icon className="size-4" />
@@ -90,13 +92,19 @@ export default function Navbar() {
       <div className="flex items-center gap-3.5 justify-self-end">
         {!isLoaded ? null : isSignedIn ? (
           <>
-            <button
-              type="button"
+            {canSwitch && (
+              <div className="hidden sm:block">
+                <RoleSwitcher current={role} compact />
+              </div>
+            )}
+            <Link
+              href="/notifications"
               aria-label="Notifications"
-              className="text-zinc-500 hover:text-neutral-800"
+              aria-current={isActive("/notifications") ? "page" : undefined}
+              className="text-zinc-600 hover:text-neutral-800"
             >
               <BellIcon className="size-5" />
-            </button>
+            </Link>
             <Link href="/profile" className="flex items-center gap-3">
               <span className="flex size-10 items-center justify-center rounded-full bg-brand-soft text-base font-bold tracking-tight text-brand">
                 {initialsOf(name)}
@@ -109,7 +117,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => signOut({ redirectUrl: "/" })}
-              className="text-xs font-semibold text-zinc-500 hover:text-neutral-800"
+              className="text-xs font-semibold text-zinc-600 hover:text-neutral-800"
             >
               Log out
             </button>
