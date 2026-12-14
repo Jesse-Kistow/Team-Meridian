@@ -2,6 +2,7 @@
 // "Event reminders" on gets one notification. Run by the daily cron (vercel.json).
 import "server-only";
 import { prisma } from "@/lib/prisma";
+import { timeZoneForCountry } from "@/lib/location/caribbean";
 
 const HOURS = 60 * 60 * 1000;
 
@@ -9,7 +10,7 @@ const HOURS = 60 * 60 * 1000;
 export async function sendEventReminders(now = new Date(), windowHours = 36): Promise<number> {
   const events = await prisma.event.findMany({
     where: { status: "PUBLISHED", deletedAt: null, startsAt: { gt: now, lte: new Date(now.getTime() + windowHours * HOURS) } },
-    select: { id: true, title: true, startsAt: true, venue: true },
+    select: { id: true, title: true, startsAt: true, venue: true, country: true },
   });
 
   let created = 0;
@@ -30,7 +31,7 @@ export async function sendEventReminders(now = new Date(), windowHours = 36): Pr
       select: { ownerId: true },
     });
     if (owners.length === 0) continue;
-    const when = event.startsAt.toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
+    const when = event.startsAt.toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit", timeZone: timeZoneForCountry(event.country) });
     const result = await prisma.notification.createMany({
       data: owners.map(({ ownerId }) => ({
         userId: ownerId,

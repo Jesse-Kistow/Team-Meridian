@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import EventCheckout from "@/components/checkout/EventCheckout";
 import { getPublishedEvent, remainingNow, shortDate, time } from "@/lib/events/public";
 import { MAX_TICKETS_PER_ORDER } from "@/lib/orders";
+import { countryName, timeZoneForCountry } from "@/lib/location/caribbean";
 
 async function CheckoutContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -20,8 +21,8 @@ async function CheckoutContent({ params }: { params: Promise<{ id: string }> }) 
       event={{
         id: event.id,
         title: event.title,
-        dateLabel: `${shortDate(event.startsAt)} · ${time(event.startsAt)}`,
-        locationLabel: `${event.venue}, ${event.city}`,
+        dateLabel: `${shortDate(event.startsAt, timeZoneForCountry(event.country))} · ${time(event.startsAt, timeZoneForCountry(event.country))}`,
+        locationLabel: `${event.venue}, ${event.city}, ${countryName(event.country)}`,
         imageUrl: event.imageUrl,
       }}
       tiers={event.tiers.map((tier) => ({

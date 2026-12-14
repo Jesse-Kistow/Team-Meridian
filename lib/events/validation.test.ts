@@ -6,7 +6,8 @@ const valid = {
   description: "Late-night DJ sets.",
   category: "Music",
   venue: "The Glasshouse",
-  city: "Brooklyn, NY",
+  city: "Port of Spain",
+  country: "tt",
   imageUrl: "",
   startsAt: "2026-12-05T00:00:00.000Z",
   endsAt: "2026-12-05T04:00:00.000Z",
@@ -24,6 +25,15 @@ describe("parseEventInput", () => {
     expect(r.data.startsAt).toEqual(new Date("2026-12-05T00:00:00.000Z"));
     expect(r.data.tiers).toEqual([{ name: "GA", priceCents: 2500, quantity: 100 }]);
     expect(r.data).not.toHaveProperty("rewardBadges");
+    expect(r.data.country).toBe("TT");
+  });
+
+  it("requires a Caribbean country", () => {
+    for (const country of [undefined, "", "US", "Trinidad"]) {
+      const r = parseEventInput({ ...valid, country }, { requireTiers: true });
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.errors).toContain("Choose the country the event is in.");
+    }
   });
 
   it("rejects missing required fields", () => {

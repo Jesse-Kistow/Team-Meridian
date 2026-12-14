@@ -123,30 +123,37 @@ describe("topics", () => {
 });
 
 describe("zonedMidnight / whenRange", () => {
-  it("finds midnight in New York across DST", () => {
+  it("finds midnight across DST in zones that observe it", () => {
+    const ny = "America/New_York";
+    expect(zonedMidnight(2026, 7, 1, ny).toISOString()).toBe("2026-07-01T04:00:00.000Z");
+    expect(zonedMidnight(2026, 12, 1, ny).toISOString()).toBe("2026-12-01T05:00:00.000Z");
+    expect(zonedMidnight(2026, 11, 1, ny).toISOString()).toBe("2026-11-01T04:00:00.000Z"); // DST ends that morning
+  });
+  it("defaults to Trinidad and Tobago time (UTC-4 all year)", () => {
     expect(zonedMidnight(2026, 7, 1).toISOString()).toBe("2026-07-01T04:00:00.000Z");
-    expect(zonedMidnight(2026, 12, 1).toISOString()).toBe("2026-12-01T05:00:00.000Z");
-    expect(zonedMidnight(2026, 11, 1).toISOString()).toBe("2026-11-01T04:00:00.000Z"); // DST ends that morning
+    expect(zonedMidnight(2026, 12, 1).toISOString()).toBe("2026-12-01T04:00:00.000Z");
   });
   it("tonight runs from now to midnight", () => {
-    const now = new Date("2026-12-03T16:00:00Z"); // Thu 11 AM in New York
-    expect(whenRange("tonight", now)).toEqual({ from: now, to: new Date("2026-12-04T05:00:00Z") });
+    const now = new Date("2026-12-03T16:00:00Z"); // Thu noon in Port of Spain
+    expect(whenRange("tonight", now)).toEqual({ from: now, to: new Date("2026-12-04T04:00:00Z") });
+    // Kingston is an hour behind
+    expect(whenRange("tonight", now, "America/Jamaica")).toEqual({ from: now, to: new Date("2026-12-04T05:00:00Z") });
   });
   it("this weekend is the coming Friday to Sunday night", () => {
     const thu = new Date("2026-12-03T16:00:00Z");
-    expect(whenRange("weekend", thu)).toEqual({ from: new Date("2026-12-04T05:00:00Z"), to: new Date("2026-12-07T05:00:00Z") });
+    expect(whenRange("weekend", thu)).toEqual({ from: new Date("2026-12-04T04:00:00Z"), to: new Date("2026-12-07T04:00:00Z") });
   });
   it("on a Saturday the weekend starts now", () => {
     const sat = new Date("2026-12-05T20:00:00Z");
-    expect(whenRange("weekend", sat)).toEqual({ from: sat, to: new Date("2026-12-07T05:00:00Z") });
+    expect(whenRange("weekend", sat)).toEqual({ from: sat, to: new Date("2026-12-07T04:00:00Z") });
   });
-  it("late Sunday night in New York still counts as the weekend", () => {
-    const sunNight = new Date("2026-12-07T03:00:00Z"); // Sun 10 PM in New York, already Monday in UTC
-    expect(whenRange("weekend", sunNight)).toEqual({ from: sunNight, to: new Date("2026-12-07T05:00:00Z") });
+  it("late Sunday night still counts as the weekend", () => {
+    const sunNight = new Date("2026-12-07T03:00:00Z"); // Sun 11 PM in Port of Spain, already Monday in UTC
+    expect(whenRange("weekend", sunNight)).toEqual({ from: sunNight, to: new Date("2026-12-07T04:00:00Z") });
   });
   it("next 7 days, and no filter", () => {
     const now = new Date("2026-12-03T16:00:00Z");
-    expect(whenRange("week", now)?.to).toEqual(new Date("2026-12-10T05:00:00Z"));
+    expect(whenRange("week", now)?.to).toEqual(new Date("2026-12-10T04:00:00Z"));
     expect(whenRange("", now)).toBeNull();
   });
 });
@@ -154,9 +161,14 @@ describe("zonedMidnight / whenRange", () => {
 describe("parseDiscoverFilters / discoverHref", () => {
   it("drops unknown values", () => {
     const f = parseDiscoverFilters({ q: " jazz ", topic: "bogus", when: "weekend", price: "cheap", category: "Music", view: "all" });
-    expect(f).toEqual({ q: "jazz", category: "music", topic: "", when: "weekend", price: "", city: "", view: "all" });
+    expect(f).toEqual({ q: "jazz", category: "music", topic: "", when: "weekend", price: "", city: "", country: "", view: "all" });
     expect(isFiltered(f)).toBe(true);
     expect(isFiltered(parseDiscoverFilters({}))).toBe(false);
+  });
+  it("only accepts Caribbean country codes", () => {
+    expect(parseDiscoverFilters({ country: "jm" }).country).toBe("JM");
+    expect(parseDiscoverFilters({ country: "US" }).country).toBe("");
+    expect(discoverHref({ country: "JM" }, { price: "free" })).toBe("/events?price=free&country=JM");
   });
   it("builds links that keep the other filters", () => {
     expect(discoverHref({ q: "jazz", when: "tonight" }, { price: "free" })).toBe("/events?q=jazz&when=tonight&price=free");

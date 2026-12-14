@@ -16,7 +16,8 @@ function ticket(id: string, over: Partial<TicketRecord> & { start?: string; end?
       id: eventId,
       title: `Event ${eventId}`,
       venue: "The Glasshouse",
-      city: "Brooklyn, NY",
+      city: "Port of Spain",
+      country: "TT",
       imageUrl: null,
       startsAt: new Date(start),
       endsAt: new Date(end),
@@ -54,8 +55,8 @@ describe("toMyTickets", () => {
       holderName: "Maya",
       ticketCode: "EA-A1",
       href: "/my-tickets/a1",
-      dateLabel: "Fri, Dec 4, 2026 · 7:00 PM",
-      locationLabel: "The Glasshouse, Brooklyn, NY",
+      dateLabel: "Fri, Dec 4, 2026 · 8:00 PM",
+      locationLabel: "The Glasshouse, Port of Spain",
     });
   });
 
@@ -70,6 +71,12 @@ describe("toMyTickets", () => {
     expect(upcoming.map((t) => t.id)).toEqual(["soon", "late"]);
     expect(past.map((t) => t.id)).toEqual(["recent", "old"]);
     expect(past[0]).toMatchObject({ month: "OCT", day: "31", timeLabel: "8:00 PM · 1 ticket" });
+  });
+
+  it("shows each event on the clocks of its own country", () => {
+    const kingston = ticket("k");
+    kingston.event.country = "JM";
+    expect(toMyTickets([kingston], "Maya", now).upcoming[0].dateLabel).toBe("Fri, Dec 4, 2026 · 7:00 PM");
   });
 
   it("keeps an event that is happening right now in upcoming", () => {

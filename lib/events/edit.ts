@@ -2,6 +2,7 @@
 // so they can be unit tested. The server action applies the plan in a transaction.
 
 import type { EventStatus } from "../../components/organizer/types";
+import { wallDateTime } from "../location/caribbean";
 
 export type ExistingTier = {
   id: string;
@@ -70,10 +71,8 @@ export function statusChangeError(current: EventStatus, target: "DRAFT" | "PUBLI
   return null;
 }
 
-/** Splits a stored instant into the form's local date and time fields (in the browser's time zone). */
-export function toFormDateTime(startsAt: Date, endsAt: Date): { date: string; startTime: string; endTime: string } {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const hm = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  return { date: ymd(startsAt), startTime: hm(startsAt), endTime: hm(endsAt) };
+/** Splits a stored instant into the form's date and time fields, on the clocks of the event's zone. */
+export function toFormDateTime(startsAt: Date, endsAt: Date, timeZone: string): { date: string; startTime: string; endTime: string } {
+  const start = wallDateTime(startsAt, timeZone);
+  return { date: start.date, startTime: start.time, endTime: wallDateTime(endsAt, timeZone).time };
 }

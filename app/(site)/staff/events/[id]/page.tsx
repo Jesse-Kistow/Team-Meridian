@@ -5,6 +5,7 @@ import { getCurrentDbUser } from "@/lib/current-user";
 import { formatDateLabel, isLive } from "@/lib/events/organizer-view";
 import { getCheckInCounts, getStaffEvent } from "@/lib/checkin/check-in";
 import CheckInClient from "@/app/(site)/organizer/events/[id]/check-in/CheckInClient";
+import { timeZoneForCountry } from "@/lib/location/caribbean";
 
 // Door check-in for check-in staff. The server actions check team membership again.
 async function StaffCheckIn({ params }: { params: Promise<{ id: string }> }) {
@@ -22,7 +23,7 @@ async function StaffCheckIn({ params }: { params: Promise<{ id: string }> }) {
       event={{
         id: event.id,
         title: event.title,
-        dateLabel: formatDateLabel(event.startsAt),
+        dateLabel: formatDateLabel(event.startsAt, timeZoneForCountry(event.country)),
         locationLabel: event.venue,
         imageUrl: event.imageUrl,
         status: event.status,

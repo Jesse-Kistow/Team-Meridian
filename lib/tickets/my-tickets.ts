@@ -2,7 +2,8 @@
 // Pure, so it's unit tested. Tickets bought together (same order and tier) show as one card.
 import type { PastTicket, UpcomingTicket } from "../../components/tickets/types";
 import { isLive } from "../events/live";
-import { DISPLAY_TIME_ZONE, dayLabel, fmt, shortTicketCode, timeLabel } from "./display";
+import { dayLabel, fmt, shortTicketCode, timeLabel } from "./display";
+import { timeZoneForCountry } from "../location/caribbean";
 
 export type TicketRecord = {
   id: string;
@@ -15,6 +16,7 @@ export type TicketRecord = {
     title: string;
     venue: string;
     city: string;
+    country?: string;
     imageUrl: string | null;
     startsAt: Date;
     endsAt: Date;
@@ -52,7 +54,8 @@ export function toMyTickets(
   tickets: TicketRecord[],
   holderName: string,
   now: Date,
-  timeZone = DISPLAY_TIME_ZONE,
+  /** Leave out to show each event on the clocks of its own country. */
+  zoneOverride?: string,
 ): { upcoming: UpcomingTicket[]; past: PastTicket[] } {
   const groups = groupTickets(tickets);
   const upcomingGroups = groups.filter((g) => g.first.event.endsAt > now);
@@ -62,6 +65,7 @@ export function toMyTickets(
     .sort((a, b) => a.first.event.startsAt.getTime() - b.first.event.startsAt.getTime())
     .map(({ first, tickets }): UpcomingTicket => {
       const e = first.event;
+      const timeZone = zoneOverride ?? timeZoneForCountry(e.country);
       const cancelled = tickets.every(isCancelled);
       return {
         id: first.id,
@@ -83,6 +87,7 @@ export function toMyTickets(
     .sort((a, b) => b.first.event.startsAt.getTime() - a.first.event.startsAt.getTime())
     .map(({ first, tickets }): PastTicket => {
       const e = first.event;
+      const timeZone = zoneOverride ?? timeZoneForCountry(e.country);
       return {
         id: first.id,
         month: fmt(e.startsAt, { month: "short" }, timeZone).toUpperCase(),

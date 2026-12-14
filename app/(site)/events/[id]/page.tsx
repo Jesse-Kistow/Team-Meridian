@@ -5,6 +5,7 @@ import EventDetail from "@/components/event/EventDetail";
 import { prisma } from "@/lib/prisma";
 import { getPublishedEvent, longDate, remainingNow, time } from "@/lib/events/public";
 import { isLive } from "@/lib/events/live";
+import { countryName, timeZoneForCountry } from "@/lib/location/caribbean";
 
 async function EventContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -19,6 +20,11 @@ async function EventContent({ params }: { params: Promise<{ id: string }> }) {
   const fromPriceCents = event.tiers.length ? Math.min(...event.tiers.map((t) => t.priceCents)) : null;
   const soldOut = event.tiers.length > 0 && event.tiers.every((t) => remainingNow(t) === 0);
 
+  const zone = timeZoneForCountry(event.country);
+  const zoneLabel = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "short" })
+    .formatToParts(event.startsAt)
+    .find((part) => part.type === "timeZoneName")?.value ?? "";
+
   return (
     <EventDetail
       event={{
@@ -27,10 +33,10 @@ async function EventContent({ params }: { params: Promise<{ id: string }> }) {
         category: event.category,
         description: event.description,
         imageUrl: event.imageUrl,
-        dateLabel: longDate(event.startsAt),
-        timeLabel: `${time(event.startsAt)} – ${time(event.endsAt)}`,
+        dateLabel: longDate(event.startsAt, zone),
+        timeLabel: `${time(event.startsAt, zone)} – ${time(event.endsAt, zone)} ${zoneLabel}`,
         venue: event.venue,
-        address: event.city,
+        address: `${event.city}, ${countryName(event.country)}`,
         live: isLive(event, new Date()),
       }}
       organizer={{

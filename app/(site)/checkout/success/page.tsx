@@ -9,12 +9,13 @@ import { getCurrentDbUser } from "@/lib/current-user";
 import { prisma } from "@/lib/prisma";
 import { stripe } from "@/lib/stripe";
 import { formatMoney } from "@/components/organizer/format";
+import { countryName } from "@/lib/location/caribbean";
 
 async function loadOrder(orderId: string, userId: string) {
   return prisma.order.findFirst({
     where: { id: orderId, userId },
     include: {
-      event: { select: { id: true, title: true, venue: true, city: true } },
+      event: { select: { id: true, title: true, venue: true, city: true, country: true } },
       items: { include: { tier: { select: { name: true } } } },
       _count: { select: { tickets: true } },
     },
@@ -56,7 +57,7 @@ async function Result({ searchParams }: { searchParams: Promise<Record<string, s
           {summary} · {formatMoney(order.totalCents)} paid. Your {ticketCount === 1 ? "ticket is" : `${ticketCount} tickets are`} ready.
         </p>
         <p className="text-[13px] text-ink-muted">
-          {order.event.venue}, {order.event.city}
+          {order.event.venue}, {order.event.city}, {countryName(order.event.country)}
         </p>
         <div className="flex flex-wrap gap-3">
           <PrimaryLink href="/my-tickets">View my tickets</PrimaryLink>

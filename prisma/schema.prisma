@@ -135,6 +135,7 @@ model Event {
   category    String
   venue       String
   city        String
+  country     String // ISO 3166-1 alpha-2 code of a Caribbean country, see lib/location/caribbean.ts
   imageUrl    String?
   startsAt    DateTime
   endsAt      DateTime
@@ -152,6 +153,7 @@ model Event {
   checkIns CheckIn[]
 
   @@index([status, startsAt])
+  @@index([country, status, startsAt])
   @@index([organizerId])
 }
 

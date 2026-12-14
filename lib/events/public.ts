@@ -3,17 +3,18 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
 import { releaseExpiredOrders } from "@/lib/orders";
+import { DEFAULT_TIME_ZONE } from "@/lib/location/caribbean";
 
-// Events don't store a time zone yet, so dates and times are shown in this one
-// (the same zone the organizer screens use).
-export const DISPLAY_TIME_ZONE = "America/New_York";
+// Pass the event's zone (timeZoneForCountry(event.country)) so times read as they do where it happens.
+export const DISPLAY_TIME_ZONE = DEFAULT_TIME_ZONE;
 
-const fmt = (d: Date, options: Intl.DateTimeFormatOptions) =>
-  d.toLocaleString("en-US", { timeZone: DISPLAY_TIME_ZONE, ...options });
+const fmt = (d: Date, options: Intl.DateTimeFormatOptions, timeZone: string) => d.toLocaleString("en-US", { timeZone, ...options });
 
-export const longDate = (d: Date) => fmt(d, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
-export const shortDate = (d: Date) => fmt(d, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
-export const time = (d: Date) => fmt(d, { hour: "numeric", minute: "2-digit" });
+export const longDate = (d: Date, timeZone = DISPLAY_TIME_ZONE) =>
+  fmt(d, { weekday: "long", month: "long", day: "numeric", year: "numeric" }, timeZone);
+export const shortDate = (d: Date, timeZone = DISPLAY_TIME_ZONE) =>
+  fmt(d, { weekday: "short", month: "short", day: "numeric", year: "numeric" }, timeZone);
+export const time = (d: Date, timeZone = DISPLAY_TIME_ZONE) => fmt(d, { hour: "numeric", minute: "2-digit" }, timeZone);
 
 /** A published event with its tiers, or null. Releases expired holds first so "remaining" is current. */
 export async function getPublishedEvent(id: string) {

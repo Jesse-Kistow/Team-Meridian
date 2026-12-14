@@ -2,12 +2,12 @@
 // expect (see components/organizer/types.ts). No Prisma or Next imports, so
 // these are unit tested directly.
 import { canGoLive, isLive, wentLiveEarly } from "./live";
+import { DEFAULT_TIME_ZONE, countryName, timeZoneForCountry } from "../location/caribbean";
 import type { DailySales, EventStatus, EventSummary, OrganizerEventRow, TierRow } from "../../components/organizer/types";
 
-// Events don't store a time zone yet, so dates and times are shown in this one.
-// The Create Event form sends times from the organizer's browser as UTC instants;
-// formatting on the server in a fixed zone keeps labels stable between renders.
-export const DISPLAY_TIME_ZONE = "America/New_York";
+// An event's dates and times are shown on the clocks of its country (see
+// lib/location/caribbean.ts). Screens without one event use the home-base zone.
+export const DISPLAY_TIME_ZONE = DEFAULT_TIME_ZONE;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -37,6 +37,7 @@ export type EventListRecord = {
   title: string;
   venue: string;
   city: string;
+  country?: string;
   startsAt: Date;
   endsAt: Date;
   status: EventStatus;
@@ -46,12 +47,12 @@ export type EventListRecord = {
   tiers: TierCounts[];
 };
 
-export function toOrganizerEventRow(e: EventListRecord, now: Date, timeZone = DISPLAY_TIME_ZONE): OrganizerEventRow {
+export function toOrganizerEventRow(e: EventListRecord, now: Date, timeZone = timeZoneForCountry(e.country)): OrganizerEventRow {
   const { sold, capacity } = tierTotals(e.tiers);
   return {
     id: e.id,
     title: e.title,
-    venueLabel: `${e.venue} · ${e.city}`,
+    venueLabel: [e.venue, e.city, e.country && countryName(e.country)].filter(Boolean).join(" · "),
     dateLabel: formatDateLabel(e.startsAt, timeZone),
     timeLabel: formatTimeLabel(e.startsAt, timeZone),
     status: e.status,
@@ -71,6 +72,7 @@ export type DashboardEventRecord = {
   id: string;
   title: string;
   venue: string;
+  country?: string;
   imageUrl: string | null;
   startsAt: Date;
   endsAt: Date;
@@ -129,7 +131,7 @@ export function toDashboardData(
   paidItems: PaidItem[],
   checkedIn: number,
   now: Date,
-  timeZone = DISPLAY_TIME_ZONE,
+  timeZone = timeZoneForCountry(event.country),
 ): DashboardData {
   const grossByTier = new Map<string, number>();
   for (const item of paidItems) {

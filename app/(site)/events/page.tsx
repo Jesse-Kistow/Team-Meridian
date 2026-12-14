@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { cookies } from "next/headers";
 import DiscoverPage from "@/components/discover/DiscoverPage";
 import { prisma } from "@/lib/prisma";
 import {
@@ -14,9 +15,9 @@ import {
 } from "@/lib/events/discover";
 import { OTHER_CATEGORY, customCategories, discoverCategoryPills } from "@/lib/events/categories";
 import type { Prisma } from "@/generated/prisma/client";
+import { countryName, timeZoneForCountry } from "@/lib/location/caribbean";
+import { NEAR_ME_COOKIE, parseNearMeCookie } from "@/lib/location/near-me";
 
-// There's no location feature yet, so the header shows a fixed city.
-const CITY_LABEL = "New York, NY";
 const MAX_RESULTS = 50;
 
 const cardSelect = {
@@ -24,6 +25,7 @@ const cardSelect = {
   title: true,
   venue: true,
   city: true,
+  country: true,
   category: true,
   imageUrl: true,
   startsAt: true,
@@ -33,7 +35,7 @@ const cardSelect = {
 } satisfies Prisma.EventSelect;
 
 /** Prisma conditions for the filters in the URL (US-402, US-403). They all combine. */
-function filterWhere(f: DiscoverFilters, allCategories: string[], now: Date): Prisma.EventWhereInput[] {
+function filterWhere(f: DiscoverFilters, allCategories: string[], now: Date, timeZone: string): Prisma.EventWhereInput[] {
   const and: Prisma.EventWhereInput[] = [];
   if (f.q) {
     and.push({
@@ -50,7 +52,8 @@ function filterWhere(f: DiscoverFilters, allCategories: string[], now: Date): Pr
   else if (f.category) and.push({ category: { equals: f.category, mode: "insensitive" } });
   if (f.topic) and.push({ category: { in: categoriesForTopic(allCategories, f.topic) } });
   if (f.city) and.push({ city: { equals: f.city, mode: "insensitive" } });
-  const range = whenRange(f.when, now);
+  if (f.country) and.push({ country: f.country });
+  const range = whenRange(f.when, now, timeZone);
   // Anything happening during the window, including events already under way
   if (range) and.push({ startsAt: { lt: range.to }, endsAt: { gt: range.from } });
   if (f.price === "free") and.push({ tiers: { some: { priceCents: 0 } } });
@@ -64,27 +67,40 @@ async function Discover({ searchParams }: { searchParams: Promise<Record<string,
   // Render per request: the list depends on the current time and on newly published events
   await connection();
   const now = new Date();
+  // "Events near me": a country the browser worked out from the person's location. Unset = the whole Caribbean.
+  const nearCountry = parseNearMeCookie((await cookies()).get(NEAR_ME_COOKIE)?.value);
+  // "Tonight" and "This weekend" follow the clocks where the person is, when we know it
+  const timeZone = timeZoneForCountry(nearCountry);
 
   // Muted events stay on sale by direct link but are left out of Discover and search
-  const upcoming: Prisma.EventWhereInput = { status: "PUBLISHED", endsAt: { gt: now }, mutedAt: null };
+  const upcoming: Prisma.EventWhereInput = {
+    status: "PUBLISHED",
+    endsAt: { gt: now },
+    mutedAt: null,
+    ...(nearCountry ? { country: nearCountry } : {}),
+  };
 
   // The category pills are the fixed list (plus "Other" when needed); topics and the
-  // city picker come from what actually has upcoming events
-  const [categoryRows, cityRows] = await Promise.all([
+  // city and country pickers come from what actually has upcoming events
+  const [categoryRows, cityRows, countryRows] = await Promise.all([
     prisma.event.findMany({ where: upcoming, distinct: ["category"], orderBy: { category: "asc" }, select: { category: true } }),
     prisma.event.findMany({ where: upcoming, distinct: ["city"], orderBy: { city: "asc" }, select: { city: true } }),
+    prisma.event.findMany({ where: upcoming, distinct: ["country"], select: { country: true } }),
   ]);
   const allCategories = categoryRows.map((c) => c.category);
   const shared = {
-    cityLabel: CITY_LABEL,
+    nearCountry,
     filters,
     categories: discoverCategoryPills(allCategories),
     cities: [...new Set(cityRows.map((c) => c.city.trim()).filter(Boolean))],
+    countries: countryRows
+      .map((c) => ({ code: c.country, name: countryName(c.country) }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
   };
 
   if (isFiltered(filters)) {
     const events = await prisma.event.findMany({
-      where: { ...upcoming, AND: filterWhere(filters, allCategories, now) },
+      where: { ...upcoming, AND: filterWhere(filters, allCategories, now, timeZone) },
       orderBy: { startsAt: "asc" },
       take: MAX_RESULTS,
       select: cardSelect,

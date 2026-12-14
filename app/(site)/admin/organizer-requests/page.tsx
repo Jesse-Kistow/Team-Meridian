@@ -5,6 +5,7 @@ import { getCurrentAdmin } from "@/lib/account/admin";
 import { listOrganizerRequests } from "@/lib/account/organizer-requests";
 import SettingsShell from "@/components/settings/SettingsShell";
 import ReviewForm from "./ReviewForm";
+import { DEFAULT_TIME_ZONE } from "@/lib/location/caribbean";
 
 export const metadata = { title: "Organizer requests" };
 
@@ -16,7 +17,7 @@ const STATUS_STYLE = {
 const STATUS_LABEL = { PENDING: "Waiting for review", APPROVED: "Approved", REJECTED: "Declined" } as const;
 
 const when = (d: Date) =>
-  d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
+  d.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: DEFAULT_TIME_ZONE });
 
 // Admin only (ADMIN_EMAILS, by default jessekistow@gmail.com). Everyone else gets a 404.
 async function Requests() {

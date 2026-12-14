@@ -3,6 +3,7 @@
 // Pure (no Prisma, no Next) so it can be unit tested.
 import { standardCategory } from "./categories";
 import { isLocalUploadPath } from "../uploads/event-image";
+import { caribbeanCountry } from "../location/caribbean";
 
 export type EventInput = {
   title: string;
@@ -10,6 +11,7 @@ export type EventInput = {
   category: string;
   venue: string;
   city: string;
+  country: string; // ISO code, see lib/location/caribbean.ts
   imageUrl: string | null;
   startsAt: Date;
   endsAt: Date;
@@ -57,6 +59,8 @@ export function parseEventInput(raw: unknown, { requireTiers }: { requireTiers: 
   const category = standardCategory(typedCategory) ?? typedCategory;
   const venue = requiredText(input, "venue", "Venue", errors);
   const city = requiredText(input, "city", "City", errors);
+  const country = caribbeanCountry(text(input.country))?.code ?? "";
+  if (!country) errors.push("Choose the country the event is in.");
 
   let imageUrl: string | null = text(input.imageUrl) || null;
   // Uploaded covers are https links to Vercel Blob, or /uploads/... paths in local development.
@@ -100,5 +104,5 @@ export function parseEventInput(raw: unknown, { requireTiers }: { requireTiers: 
   if (requireTiers && rawTiers.length === 0) errors.push("Add at least one ticket tier before publishing.");
 
   if (errors.length || !startsAt || !endsAt) return { ok: false, errors };
-  return { ok: true, data: { title, description, category, venue, city, imageUrl, startsAt, endsAt, tiers } };
+  return { ok: true, data: { title, description, category, venue, city, country, imageUrl, startsAt, endsAt, tiers } };
 }

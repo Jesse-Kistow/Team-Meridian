@@ -58,11 +58,12 @@ describe("statusChangeError", () => {
 });
 
 describe("toFormDateTime", () => {
-  it("round-trips through the form's local date and time", () => {
-    const start = new Date(2026, 11, 5, 19, 30);
-    const end = new Date(2026, 11, 5, 23, 5);
-    const f = toFormDateTime(start, end);
-    expect(f).toEqual({ date: "2026-12-05", startTime: "19:30", endTime: "23:05" });
-    expect(new Date(`${f.date}T${f.startTime}`).getTime()).toBe(start.getTime());
+  it("shows the times on the clocks of the event's country", () => {
+    // 7:30 PM to 11:05 PM in Port of Spain (UTC-4)
+    const start = new Date("2026-12-05T23:30:00Z");
+    const end = new Date("2026-12-06T03:05:00Z");
+    expect(toFormDateTime(start, end, "America/Port_of_Spain")).toEqual({ date: "2026-12-05", startTime: "19:30", endTime: "23:05" });
+    // The same instants in Kingston (UTC-5)
+    expect(toFormDateTime(start, end, "America/Jamaica")).toEqual({ date: "2026-12-05", startTime: "18:30", endTime: "22:05" });
   });
 });

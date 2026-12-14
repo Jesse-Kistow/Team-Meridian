@@ -2,7 +2,9 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { SearchIcon } from "../organizer/OrganizerIcons";
 import { Cover, EventCard, FreeEventCard, PickCard, SpotlightCard } from "./EventCards";
+import NearMeToggle from "./NearMeToggle";
 import type { CategoryPill, EventCardData, FeaturedEvent } from "./types";
+import { countryName } from "@/lib/location/caribbean";
 import {
   PRICE_FILTERS,
   TOPICS,
@@ -13,11 +15,17 @@ import {
 } from "@/lib/events/discover";
 
 type Shared = {
-  cityLabel: string; // "New York, NY"
+  /** Country code when "Events near me" is on, null for all Caribbean events. */
+  nearCountry: string | null;
   filters: DiscoverFilters;
   categories: CategoryPill[];
   cities: string[];
+  /** Countries that have upcoming events, for the "More filters" picker. */
+  countries: { code: string; name: string }[];
 };
+
+/** "Trinidad and Tobago" when near me is on, otherwise the whole region. */
+const regionLabel = (nearCountry: string | null) => (nearCountry ? countryName(nearCountry) : "The Caribbean");
 
 type HomeProps = Shared & {
   mode: "home";
@@ -56,7 +64,7 @@ function SectionHeader({ title, sub, href, cta, level = 2 }: { title: string; su
 }
 
 /** Search box, category pills, quick filters and the "More filters" panel. Shared by both modes. */
-function FilterBar({ filters, categories, cities, cityLabel, heading }: Shared & { heading: ReactNode }) {
+function FilterBar({ filters, categories, cities, countries, nearCountry, heading }: Shared & { heading: ReactNode }) {
   const pill = (active: boolean) =>
     `flex h-[42px] items-center whitespace-nowrap rounded-full px-[18px] text-[13px] font-bold transition-colors ${active ? "bg-brand text-white" : "border border-line bg-white text-ink hover:border-brand"}`;
   const quick = (active: boolean) =>
@@ -65,24 +73,26 @@ function FilterBar({ filters, categories, cities, cityLabel, heading }: Shared &
   // Clicking an active quick filter turns it off; the others stay
   const toggle = (changes: Partial<DiscoverFilters>, active: boolean) =>
     discoverHref(filters, active ? Object.fromEntries(Object.keys(changes).map((k) => [k, ""])) : changes);
-  const moreActive = Boolean(filters.city || filters.when === "week");
+  const moreActive = Boolean(filters.city || filters.country || filters.when === "week");
   const selectCls = "h-11 rounded-xl border border-line bg-white px-3 text-sm text-ink focus:border-brand focus:outline-none";
 
   return (
     <section id="browse" aria-label="Search and filters" className="flex scroll-mt-6 flex-col gap-[18px]">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         {heading}
-        <Link href={discoverHref({}, { when: "week", city: filters.city })} className={linkCls}>
-          {filters.city || cityLabel}  ·  This week
+        <Link href={discoverHref({}, { when: "week", city: filters.city, country: filters.country })} className={linkCls}>
+          {filters.city || (filters.country ? countryName(filters.country) : regionLabel(nearCountry))}  ·  This week
         </Link>
       </div>
+
+      <NearMeToggle nearCountry={nearCountry} />
 
       <div className="flex flex-wrap items-center gap-x-7 gap-y-4">
         <form action="/events" method="get" role="search" className="flex h-[54px] w-full items-center gap-3 rounded-xl border border-line bg-white px-[18px] focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 lg:max-w-[650px] lg:flex-1">
           <SearchIcon className="shrink-0 text-ink-muted" />
           <input name="q" defaultValue={filters.q} placeholder="Artists, events, or a little adventure" aria-label="Search events" className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted" />
           {/* Keep the other filters when searching */}
-          {(["category", "topic", "when", "price", "city"] as const).map((k) => filters[k] && <input key={k} type="hidden" name={k} value={filters[k]} />)}
+          {(["category", "topic", "when", "price", "city", "country"] as const).map((k) => filters[k] && <input key={k} type="hidden" name={k} value={filters[k]} />)}
           <button type="submit" aria-label="Search" className="text-brand hover:text-brand-hover">
             <SearchIcon width={18} height={18} />
           </button>
@@ -152,6 +162,20 @@ function FilterBar({ filters, categories, cities, cityLabel, heading }: Shared &
                 ))}
               </select>
             </label>
+            {/* With "Events near me" on, the list is already one country */}
+            {!nearCountry && (
+              <label className="flex flex-col gap-1 text-xs font-bold text-ink-muted">
+                Country
+                <select name="country" defaultValue={filters.country} className={selectCls}>
+                  <option value="">All countries</option>
+                  {countries.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label className="flex flex-col gap-1 text-xs font-bold text-ink-muted">
               City
               <select name="city" defaultValue={filters.city} className={selectCls}>
@@ -184,19 +208,19 @@ function FilterBar({ filters, categories, cities, cityLabel, heading }: Shared &
   );
 }
 
-function Hero({ featured }: { featured: FeaturedEvent | null }) {
+function Hero({ featured, nearCountry }: { featured: FeaturedEvent | null; nearCountry: string | null }) {
   return (
     <section className="grid overflow-hidden rounded-[28px] bg-night lg:min-h-[520px] lg:grid-cols-2">
       <div className="flex flex-col justify-between gap-10 px-6 py-10 sm:px-12 sm:py-11">
         <div className="flex flex-col gap-[18px]">
-          <p className="text-[11px] font-bold tracking-wide text-accent-bright">GOOD PLANS START HERE  /  NEW YORK</p>
+          <p className="text-[11px] font-bold tracking-wide text-accent-bright">GOOD PLANS START HERE  /  {regionLabel(nearCountry).toUpperCase()}</p>
           <h1 className="text-5xl font-extrabold leading-[1.03] text-white sm:text-[64px]">
             Find your
             <br />
             next thing.
           </h1>
           <p className="max-w-md text-[17px] leading-snug text-night-text">
-            Big nights. Small discoveries. A city full of stories. Make one of them yours.
+            Big fetes. Small discoveries. Islands full of stories. Make one of them yours.
           </p>
         </div>
         <div className="flex flex-wrap gap-4">
@@ -207,7 +231,7 @@ function Hero({ featured }: { featured: FeaturedEvent | null }) {
             Just browsing  ↓
           </a>
         </div>
-        <p className="text-[10px] font-bold tracking-wide text-accent-bright">YOUR CITY. YOUR PEOPLE. YOUR NEXT GREAT STORY.</p>
+        <p className="text-[10px] font-bold tracking-wide text-accent-bright">YOUR ISLAND. YOUR PEOPLE. YOUR NEXT GREAT STORY.</p>
       </div>
       <div className="relative flex min-h-[280px] items-end p-6 sm:p-[30px]">
         {featured?.imageUrl ? (
@@ -219,7 +243,7 @@ function Hero({ featured }: { featured: FeaturedEvent | null }) {
           href={discoverHref({}, { topic: "nightlife" })}
           className="relative flex flex-col gap-1.5 rounded-2xl bg-night px-5 py-4 text-white transition-colors hover:bg-night-raised"
         >
-          <span className="text-[11px] font-bold text-accent-bright">THE CITY, AFTER FIVE</span>
+          <span className="text-[11px] font-bold text-accent-bright">THE ISLANDS, AFTER FIVE</span>
           <span className="text-xl font-bold">Good company. Better views.  ↗</span>
         </Link>
       </div>
@@ -290,12 +314,14 @@ function Home({ featured, picks, more, free, guideImages, ...shared }: HomeProps
   const noEvents = !featured;
   return (
     <>
-      <Hero featured={featured} />
+      <Hero featured={featured} nearCountry={shared.nearCountry} />
       <FilterBar {...shared} heading={<h2 className="text-[26px] font-extrabold text-ink">What are you in the mood for?</h2>} />
       <TopicTiles />
 
       {noEvents ? (
-        <p className="rounded-2xl border border-line bg-white px-6 py-14 text-center text-sm text-ink-muted">No upcoming events yet. Published events show up here.</p>
+        <p className="rounded-2xl border border-line bg-white px-6 py-14 text-center text-sm text-ink-muted">{shared.nearCountry
+            ? `No upcoming events in ${countryName(shared.nearCountry)} yet. Switch to All events to see the rest of the Caribbean.`
+            : "No upcoming events yet. Published events show up here."}</p>
       ) : (
         <>
           <section className="flex flex-col gap-6">
@@ -379,6 +405,7 @@ function Results({ results, ...shared }: ResultsProps) {
     WHEN_FILTERS.find((w) => w.key === filters.when)?.label,
     PRICE_FILTERS.find((p) => p.key === filters.price)?.label,
     filters.city,
+    filters.country && countryName(filters.country),
   ].filter(Boolean);
   const count = `${results.length}${results.length === 50 ? "+" : ""} ${results.length === 1 ? "event" : "events"}`;
 
@@ -391,7 +418,7 @@ function Results({ results, ...shared }: ResultsProps) {
             <p className="text-[11px] font-extrabold tracking-wide text-brand">
               <Link href="/events" className="hover:underline">DISCOVER</Link>  /  {active.length ? "RESULTS" : "ALL EVENTS"}
             </p>
-            <h1 className="text-3xl font-extrabold text-ink sm:text-4xl">{active.length ? active.join(" · ") : "Every upcoming event"}</h1>
+            <h1 className="text-3xl font-extrabold text-ink sm:text-4xl">{active.length ? active.join(" · ") : shared.nearCountry ? `Every upcoming event in ${countryName(shared.nearCountry)}` : "Every upcoming event in the Caribbean"}</h1>
           </div>
         }
       />
@@ -405,7 +432,7 @@ function Results({ results, ...shared }: ResultsProps) {
       </div>
       {results.length === 0 ? (
         <p className="rounded-2xl border border-line bg-white px-6 py-14 text-center text-sm text-ink-muted">
-          Nothing matches those filters yet.{" "}
+          {shared.nearCountry ? `Nothing in ${countryName(shared.nearCountry)} matches those filters yet. ` : "Nothing matches those filters yet. "}
           <Link href={ALL_EVENTS} className="font-bold text-brand hover:underline">
             See all events
           </Link>

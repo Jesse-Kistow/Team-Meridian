@@ -7,6 +7,7 @@ import { getStaffEvents } from "@/lib/checkin/check-in";
 import { formatDateLabel, isLive } from "@/lib/events/organizer-view";
 import SettingsShell from "@/components/settings/SettingsShell";
 import LiveBadge from "@/components/LiveBadge";
+import { timeZoneForCountry } from "@/lib/location/caribbean";
 
 export const metadata = { title: "Door staff" };
 
@@ -37,7 +38,7 @@ async function StaffEvents() {
                   {event.title} <LiveBadge live={isLive(event, now)} />
                 </p>
                 <p className="mt-1 text-sm text-zinc-600">
-                  {formatDateLabel(event.startsAt)} · {event.venue} · by {event.organizer.organizationName ?? event.organizer.name}
+                  {formatDateLabel(event.startsAt, timeZoneForCountry(event.country))} · {event.venue} · by {event.organizer.organizationName ?? event.organizer.name}
                 </p>
               </div>
               <Link
