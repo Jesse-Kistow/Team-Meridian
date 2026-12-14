@@ -10,7 +10,7 @@ import CheckInClient from "./CheckInClient";
 // and the server actions refuse them too (403).
 async function CheckIn({ params }: { params: Promise<{ id: string }> }) {
   const me = await getCurrentOrganizer();
-  if (!me) redirect("/");
+  if (!me) redirect("/profile");
 
   const { id } = await params;
   // Render per request: the counts and the LIVE badge change all the time

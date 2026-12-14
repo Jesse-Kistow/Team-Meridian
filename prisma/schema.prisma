@@ -40,15 +40,46 @@ enum NotificationType {
   GENERAL
 }
 
+// Organizer verification: every account starts as an attendee and asks to become an organizer
+enum OrganizerRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model User {
   id           String   @id @default(cuid())
   name         String
   email        String   @unique
   organizationName String? // v2: shown on the organizer profile
   clerkId      String @unique
-  role         Role     @default(ATTENDEE)
+  role         Role     @default(ATTENDEE) // the role the user is acting as right now (attendee or organizer UI)
+  organizerVerifiedAt DateTime? // set when an admin approves their organizer request; only then can role be ORGANIZER
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+
+  // Organizer public profile (shown on event pages)
+  bio                String?
+  website            String?
+  publicContactEmail String?
+  showContactOnEvents Boolean @default(false)
+
+  // Notification preferences (in-app notifications)
+  notifyEventReminders Boolean @default(true)
+  notifyBadgeUpdates   Boolean @default(true)
+  notifyOrderUpdates   Boolean @default(true)
+  notifySalesAlerts    Boolean @default(true) // organizer: a ticket order for one of your events was paid
+
+  // Privacy
+  allowOrganizerMarketing Boolean @default(false) // consent: organizers of events you attended may contact you
+
+  // Organizer: badges attendees can NOT earn at this organizer's events (empty = all of them)
+  disabledBadgeKeys String[] @default([])
+
+  // Organizer: payout and billing contact details (bank details live with the payment provider, never here)
+  payoutLegalName String?
+  billingEmail    String?
+  payoutCountry   String?
 
   events   Event[]
   orders   Order[]
@@ -56,6 +87,43 @@ model User {
   checkIns CheckIn[]
   badges   UserBadge[]
   notifications Notification[] // v2
+  organizerRequests OrganizerRequest[] @relation("OrganizerRequestUser")
+  reviewedRequests  OrganizerRequest[] @relation("OrganizerRequestReviewer")
+  teamMembers       TeamMember[]
+}
+
+// A request to become an organizer. Goes to the admins (ADMIN_EMAILS) for review.
+model OrganizerRequest {
+  id               String                 @id @default(cuid())
+  userId           String
+  user             User                   @relation("OrganizerRequestUser", fields: [userId], references: [id], onDelete: Cascade)
+  organizationName String
+  website          String?
+  eventTypes       String // what kind of events they plan to host
+  message          String?
+  status           OrganizerRequestStatus @default(PENDING)
+  reviewNote       String?
+  reviewedById     String?
+  reviewedBy       User?                  @relation("OrganizerRequestReviewer", fields: [reviewedById], references: [id])
+  reviewedAt       DateTime?
+  createdAt        DateTime               @default(now())
+
+  @@index([status, createdAt])
+  @@index([userId])
+}
+
+// Door check-in staff an organizer added by email. They can check people in to that
+// organizer's events (from /staff) and nothing else.
+model TeamMember {
+  id          String   @id @default(cuid())
+  organizerId String
+  organizer   User     @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  email       String // lower-cased
+  name        String?
+  createdAt   DateTime @default(now())
+
+  @@unique([organizerId, email])
+  @@index([email])
 }
 
 model Event {

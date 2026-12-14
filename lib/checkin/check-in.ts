@@ -18,6 +18,46 @@ export async function getOwnedEvent(eventId: string, organizerId: string) {
   });
 }
 
+/**
+ * An event this person may check people in to as door staff: one whose organizer added their
+ * email under Team & permissions. Cancelled and deleted events are left out.
+ */
+export async function getStaffEvent(eventId: string, email: string) {
+  return prisma.event.findFirst({
+    where: {
+      id: eventId,
+      deletedAt: null,
+      status: "PUBLISHED",
+      organizer: { teamMembers: { some: { email: email.toLowerCase() } } },
+    },
+    select: { id: true, title: true, venue: true, imageUrl: true, startsAt: true, endsAt: true, status: true, wentLiveAt: true },
+  });
+}
+
+/** Events this person can work the door for, soonest first (not ones that ended over a day ago). */
+export async function getStaffEvents(email: string, now = new Date()) {
+  return prisma.event.findMany({
+    where: {
+      deletedAt: null,
+      status: "PUBLISHED",
+      endsAt: { gte: new Date(now.getTime() - 24 * 60 * 60 * 1000) },
+      organizer: { teamMembers: { some: { email: email.toLowerCase() } } },
+    },
+    orderBy: { startsAt: "asc" },
+    take: 50,
+    select: {
+      id: true,
+      title: true,
+      venue: true,
+      startsAt: true,
+      endsAt: true,
+      status: true,
+      wentLiveAt: true,
+      organizer: { select: { name: true, organizationName: true } },
+    },
+  });
+}
+
 /** Tickets issued for the event (not cancelled) and how many are checked in. */
 export async function getCheckInCounts(eventId: string) {
   const [sold, checkedIn] = await Promise.all([

@@ -16,20 +16,27 @@ export async function awardBadgesForCheckIn(
   tx: Prisma.TransactionClient,
   ticket: { id: string; ownerId: string },
 ): Promise<string | undefined> {
-  const [facts, attended] = await Promise.all([
+  const [facts, attended, owner] = await Promise.all([
     tx.ticket.findUniqueOrThrow({
       where: { id: ticket.id },
-      select: { tier: { select: { name: true } }, order: { select: { createdAt: true } }, event: { select: { startsAt: true } } },
+      select: {
+        tier: { select: { name: true } },
+        order: { select: { createdAt: true } },
+        event: { select: { startsAt: true, organizer: { select: { disabledBadgeKeys: true } } } },
+      },
     }),
     tx.checkIn.findMany({ where: { ticket: { ownerId: ticket.ownerId } }, distinct: ["eventId"], select: { eventId: true } }),
+    tx.user.findUniqueOrThrow({ where: { id: ticket.ownerId }, select: { notifyBadgeUpdates: true } }),
   ]);
 
+  // The organizer chooses which badges can be earned at their events (Event badge rewards)
+  const disabled = new Set(facts.event.organizer.disabledBadgeKeys);
   const keys = qualifyingBadges({
     eventsAttended: attended.length,
     orderedAt: facts.order.createdAt,
     eventStartsAt: facts.event.startsAt,
     tierName: facts.tier.name,
-  });
+  }).filter((key) => !disabled.has(key));
 
   const earned: string[] = [];
   for (const key of keys) {
@@ -41,6 +48,8 @@ export async function awardBadgesForCheckIn(
     // Not a plain create: a duplicate insert would abort the whole Postgres transaction (and the check-in)
     const inserted = await tx.userBadge.createMany({ data: [{ userId: ticket.ownerId, badgeId: badge.id }], skipDuplicates: true });
     if (inserted.count === 0) continue; // already had it
+    earned.push(badge.name);
+    if (!owner.notifyBadgeUpdates) continue; // they turned badge notifications off
 
     await tx.notification.create({
       data: {
@@ -51,7 +60,6 @@ export async function awardBadgesForCheckIn(
         href: "/profile",
       },
     });
-    earned.push(badge.name);
   }
 
   return earned.length ? earned.join(", ") : undefined;

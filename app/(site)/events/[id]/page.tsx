@@ -33,7 +33,15 @@ async function EventContent({ params }: { params: Promise<{ id: string }> }) {
         address: event.city,
         live: isLive(event, new Date()),
       }}
-      organizer={{ name: event.organizer.organizationName ?? event.organizer.name, eventCount }}
+      organizer={{
+        name: event.organizer.organizationName ?? event.organizer.name,
+        eventCount,
+        verified: Boolean(event.organizer.organizerVerifiedAt),
+        bio: event.organizer.bio,
+        website: event.organizer.website,
+        // Only if the organizer turned it on (Notifications & privacy)
+        contactEmail: event.organizer.showContactOnEvents ? event.organizer.publicContactEmail : null,
+      }}
       fromPriceCents={fromPriceCents}
       soldOut={soldOut}
     />

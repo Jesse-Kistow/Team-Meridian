@@ -6,7 +6,7 @@ import { getCurrentOrganizer, getOrganizerEventDashboard } from "@/lib/events/or
 
 async function Dashboard({ params }: { params: Promise<{ id: string }> }) {
   const organizer = await getCurrentOrganizer();
-  if (!organizer) redirect("/");
+  if (!organizer) redirect("/profile");
 
   const { id } = await params;
   // Render per request: ticket availability depends on the current time

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getCurrentDbUser } from "@/lib/current-user";
 import { awardBadgesForCheckIn } from "@/lib/badges/award";
-import { admitTicket, findAttendees, getCheckInCounts, getOwnedEvent, type AttendeeMatch, type TicketRef } from "@/lib/checkin/check-in";
+import { admitTicket, findAttendees, getCheckInCounts, getOwnedEvent, getStaffEvent, type AttendeeMatch, type TicketRef } from "@/lib/checkin/check-in";
 import { cleanScannedCode, MAX_INPUT_LENGTH } from "@/lib/checkin/lookup";
 import type { ScanResult } from "@/components/organizer/types";
 
@@ -11,14 +11,18 @@ type Forbidden = { ok: false; status: 403; error: string };
 export type CheckInResponse = { ok: true; result: ScanResult; checkedIn: number } | Forbidden;
 export type SearchResponse = { ok: true; matches: AttendeeMatch[] } | Forbidden;
 
-const FORBIDDEN: Forbidden = { ok: false, status: 403, error: "You can only check people in to your own events." };
+const FORBIDDEN: Forbidden = { ok: false, status: 403, error: "You can only check people in to your own events, or events you're on the team for." };
 
-/** The signed-in organizer, if they own this event. Never trust the client for this. */
+/**
+ * The signed-in user, if they may run this event's door: its organizer (verified and acting
+ * as organizer), or check-in staff the organizer added under Team & permissions.
+ * Never trust the client for this.
+ */
 async function authorize(eventId: unknown) {
   if (typeof eventId !== "string" || !eventId) return null;
   const me = await getCurrentDbUser();
-  if (!me || me.role !== "ORGANIZER") return null;
-  const event = await getOwnedEvent(eventId, me.id);
+  if (!me) return null;
+  const event = (me.role === "ORGANIZER" ? await getOwnedEvent(eventId, me.id) : null) ?? (await getStaffEvent(eventId, me.email));
   return event ? { me, event } : null;
 }
 

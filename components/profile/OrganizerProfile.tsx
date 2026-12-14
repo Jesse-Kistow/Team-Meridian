@@ -5,14 +5,15 @@ import { CalendarCheckIcon, CalendarIcon, UsersIcon } from "@/components/icons";
 import BadgeCard from "./BadgeCard";
 import ProfileHeader from "./ProfileHeader";
 import SettingsCard, { type SettingsItem } from "./SettingsCard";
+import RoleSwitcher from "@/components/RoleSwitcher";
 
 const SETTINGS: SettingsItem[] = [
-  { title: "Organizer details", description: "Name, account role and public profile", action: "editProfile" },
-  { title: "Team & permissions", description: "Manage your team and check-in staff" },
-  { title: "Payouts & billing", description: "Bank account, payments and invoices" },
-  { title: "Event badge rewards", description: "Choose badges your attendees can earn" },
-  { title: "Notifications & privacy", description: "Sales alerts, visibility and sharing" },
-  { title: "Help & support", description: "Get help with hosting and ticket sales" },
+  { title: "Organizer details", description: "Name, account role and public profile", href: "/organizer/settings/details" },
+  { title: "Team & permissions", description: "Manage your team and check-in staff", href: "/organizer/settings/team" },
+  { title: "Payouts & billing", description: "Bank account, payments and invoices", href: "/organizer/settings/payouts" },
+  { title: "Event badge rewards", description: "Choose badges your attendees can earn", href: "/organizer/settings/badges" },
+  { title: "Notifications & privacy", description: "Sales alerts, visibility and sharing", href: "/organizer/settings/notifications" },
+  { title: "Help & support", description: "Get help with hosting and ticket sales", href: "/organizer/settings/help" },
 ];
 
 export default async function OrganizerProfile({ user }: { user: User }) {
@@ -45,9 +46,10 @@ export default async function OrganizerProfile({ user }: { user: User }) {
     <div className="flex flex-col gap-7 px-6 pb-12 pt-9 lg:px-16">
       <ProfileHeader
         eyebrow="ORGANIZER PROFILE"
-        name={user.name}
+        name={user.organizationName ?? user.name}
         tagline={tagline}
-        accountLabel="Organizer account"
+        accountLabel="Verified organizer"
+        actions={<RoleSwitcher current="ORGANIZER" />}
       />
 
       <div className="grid items-start gap-9 lg:grid-cols-[minmax(0,1fr)_22rem]">
@@ -72,7 +74,7 @@ export default async function OrganizerProfile({ user }: { user: User }) {
                     · {sold} tickets sold
                   </p>
                 </div>
-                <span className="shrink-0 rounded-full bg-gray-200 px-3 py-1.5 text-xs font-bold text-teal-700">
+                <span className="shrink-0 rounded-full bg-gray-200 px-3 py-1.5 text-xs font-bold text-teal-800">
                   PUBLISHED
                 </span>
               </div>
@@ -101,7 +103,7 @@ export default async function OrganizerProfile({ user }: { user: User }) {
           </section>
         </div>
 
-        <SettingsCard items={SETTINGS} name={user.name} />
+        <SettingsCard items={SETTINGS} />
       </div>
     </div>
   );

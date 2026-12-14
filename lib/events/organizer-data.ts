@@ -6,7 +6,8 @@ import { toDashboardData, toOrganizerEventRow } from "./organizer-view";
 /**
  * The signed-in organizer's database row, or null for anyone else.
  * The middleware already keeps attendees off /organizer pages; this is the
- * server-side check for pages and actions, based on Clerk's public metadata.
+ * server-side check for pages and actions: getCurrentDbUser only reports ORGANIZER for
+ * accounts an admin verified (organizerVerifiedAt), whatever Clerk's metadata says.
  */
 export async function getCurrentOrganizer() {
   const user = await getCurrentDbUser();

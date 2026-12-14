@@ -40,8 +40,8 @@ const OPTIONS: { role: Role; title: string; description: string; icon: ReactNode
   },
   {
     role: "ORGANIZER",
-    title: "Organizer",
-    description: "Create events, sell tickets and manage attendance.",
+    title: "Attendee who wants to host",
+    description: "Start as an attendee and ask the LYME team to verify you as an organizer. Once approved you can switch between both with this email.",
     icon: <CalendarPlusIcon />,
   },
 ];
@@ -62,7 +62,7 @@ export default function OnboardingForm() {
         return;
       }
       await user?.reload(); // refresh the session so the proxy sees the new role
-      router.push("/");
+      router.push(result.next);
     });
   }
 
@@ -72,7 +72,7 @@ export default function OnboardingForm() {
         How will you use LYME?
       </h1>
       <p className="mt-2 text-base text-zinc-500">
-        Choose your account type to get started.
+        Everyone starts with an attendee account. Organizers are verified by the LYME team first.
       </p>
 
       <div role="radiogroup" aria-label="Account type" className="mt-8 flex flex-col gap-4">
@@ -101,8 +101,9 @@ export default function OnboardingForm() {
                 </span>
               </span>
               <span
+                aria-hidden="true"
                 className={`size-6 shrink-0 rounded-full bg-white ${
-                  selected ? "border-[7px] border-brand" : "border-2 border-zinc-200"
+                  selected ? "border-[7px] border-brand" : "border-2 border-zinc-500"
                 }`}
               />
             </button>
