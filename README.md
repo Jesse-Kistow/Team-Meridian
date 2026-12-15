@@ -6,7 +6,6 @@ Built by Team Meridian using Scrum (one-week sprints).
 
 ## Live demo
 
-- **URL:** _<add the live demo URL here>_
 - **Test logins:**
   - Attendee: _<email / how to sign in>_
   - Organizer (verified): _<email / how to sign in>_
