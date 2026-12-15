@@ -4,7 +4,7 @@ LYME is a web app for finding, selling and managing tickets for events across th
 
 Built by Team Meridian using Scrum (one-week sprints).
 
-## Live demo
+Link to GitHub: https://github.com/Jesse-Kistow/Team-Meridian.git
 
 - **Test logins:**
   - Attendee: _<email / how to sign in>_
