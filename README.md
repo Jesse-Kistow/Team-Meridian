@@ -39,10 +39,6 @@ Built by Team Meridian using Scrum (one-week sprints).
 - **QR check-in** at the door: scan the attendee's ticket with a phone camera. Door staff can be given access to check-in.
 - Reward attendees with digital achievement badges.
 
-**Demo mode**
-- With `NEXT_PUBLIC_DEMO_MODE=true` the app shows a banner with the test card and refuses to run with live Stripe keys.
-- `npm run seed:demo` adds six showcase events so Discover isn't empty, and `-- --remove` takes them away again.
-
 ## Tech stack
 
 | Layer | Tool |
@@ -79,11 +75,7 @@ You need Node.js 22 (LTS) or newer, Git, and a PostgreSQL database (a Neon branc
    npx prisma migrate deploy   # apply all migrations
    npx prisma generate         # regenerate the Prisma client
    ```
-5. Optional: add the showcase events:
-   ```bash
-   DEMO_SEED_ALLOW=true npm run seed:demo
-   ```
-6. Start the app:
+5. Start the app:
    ```bash
    npm run dev
    ```
@@ -92,8 +84,6 @@ You need Node.js 22 (LTS) or newer, Git, and a PostgreSQL database (a Neon branc
 After pulling changes to `prisma/schema.prisma`, run `npm install`, `npx prisma migrate deploy` and `npx prisma generate` again, then restart the dev server.
 
 To turn paid test orders into tickets locally, Stripe has to reach the webhook at `/api/stripe/webhook`. The [Stripe CLI](https://docs.stripe.com/stripe-cli) can forward it: `stripe listen --forward-to localhost:3000/api/stripe/webhook`.
-
-Deploying the public demo to Vercel is covered step by step in [docs/deploy-demo.md](docs/deploy-demo.md).
 
 ## Environment variables
 
@@ -110,11 +100,9 @@ Names only. Real values are never committed; `.env.example` lists them all with 
 | `ADMIN_EMAILS` | Who can review organizer requests (comma-separated) |
 | `NEXT_PUBLIC_SUPPORT_EMAIL` | Address shown on the help pages (optional) |
 | `CRON_SECRET` | Protects the event reminder cron route |
-| `NEXT_PUBLIC_DEMO_MODE` | `true` turns on demo mode |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob, for event cover uploads (added by Vercel) |
 | `AUTH_SECRET` | Listed in `.env.example` but not used by the current code (Clerk handles sign-in) |
 | `SEED_ALLOW`, `SEED_ATTENDEE_EMAIL`, `SEED_ORGANIZER_EMAIL` | Development seed script only, never set in production |
-| `DEMO_SEED_ALLOW` | Set on the command line only when running `seed:demo` |
 
 ## Useful commands
 
@@ -127,7 +115,6 @@ Names only. Real values are never committed; `.env.example` lists them all with 
 | `npx vitest run` | Run the tests |
 | `npx prisma migrate deploy` | Apply new migrations (never resets data) |
 | `npx prisma generate` | Regenerate the Prisma client |
-| `npm run seed:demo` | Add (or with `-- --remove`, remove) the showcase events |
 
 ## Known limits
 
@@ -141,8 +128,8 @@ Names only. Real values are never committed; `.env.example` lists them all with 
 app/            Pages and API routes (Next.js App Router)
 components/     Shared React components
 lib/            Business logic and helpers, with their Vitest tests
-prisma/         schema.prisma, migrations and seed scripts
-docs/           Product backlog and the demo deploy guide
+prisma/         schema.prisma, migrations and the seed script
+docs/           Product backlog
 .github/        CI workflow and pull request template
 ```
 
